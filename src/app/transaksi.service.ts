@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ProdukService } from './produk.service';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Observable } from 'rxjs';
 
 export interface RiwayatTransaksi {
     no_nota: string;
@@ -33,8 +35,8 @@ export interface DetailTransaksi {
 
 export class TransaksiService {
 
-    constructor(private produkService: ProdukService){}
-
+    constructor(private produkService: ProdukService, private http:HttpClient){}
+    /*
     riwayatTransaksi: RiwayatTransaksi[] = [
         {
             no_nota: 'TMJ10012024001',
@@ -309,7 +311,7 @@ export class TransaksiService {
             harga_total: 163000,
             jenis_transaksi: "Tunai"
         }
-    ];
+    ];*/
 
     currentDate = new Date();
 
@@ -324,13 +326,13 @@ export class TransaksiService {
         const tanggalHariini = now.getDate();
         const bulanHariini = now.getMonth() + 1;
         const tahunHariini = now.getFullYear();
-        let count = 0;
+        /*let count = 0;
         for (let transaksi of this.riwayatTransaksi) {
             if (transaksi.tanggal === tanggalHariini && transaksi.bulan === bulanHariini && transaksi.tahun === tahunHariini) {
                 count++;
             }
         }
-        return count;
+        return count;*/
     }
 
     tambahTotalTerjual(newTransaksi: RiwayatTransaksi) {
