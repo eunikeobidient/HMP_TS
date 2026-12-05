@@ -3,6 +3,7 @@ import { Produk_Temp } from './produk.service';
 
 export interface ItemKeranjang {
     produkId: number;
+    tokoId: number;
     nama: string;
     harga_jual: number;
     qty: number;
@@ -30,6 +31,7 @@ export class KeranjangService {
         if (produk.stock > 0) {
             const newKeranjang: ItemKeranjang = {
                 produkId: produk.id,
+                tokoId: produk.toko_id,
                 nama: produk.nama,
                 harga_jual: produk.harga_jual,
                 qty: 1,

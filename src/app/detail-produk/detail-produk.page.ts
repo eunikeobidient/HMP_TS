@@ -10,16 +10,8 @@ import { Produk_Temp, ProdukService } from '../produk.service';
 })
 export class DetailProdukPage implements OnInit {
   produkId = -1;
-  produk: Produk_Temp = {
-    id: -1,
-    nama: "",
-    kategori: "",
-    harga_beli: 0,
-    harga_jual: 0,
-    stock: 0,
-    url: "",
-    terjual: 0,
-  }
+  cabangTokoId = 0;
+  produk: any = null;
 
   showAlert = false;
   public alertButtons = [
@@ -38,8 +30,14 @@ export class DetailProdukPage implements OnInit {
   constructor(private route: ActivatedRoute, private router: Router, private produkService: ProdukService) { }
 
   ngOnInit() {
-    this.route.params.subscribe(params => this.produkId = Number(params['id']));
-    this.produk = this.produkService.getProdukById(this.produkId);
+    this.route.params.subscribe(params => {
+      this.produkId = Number(params['produkId']);
+      this.cabangTokoId = Number(params['tokoId']);
+    })
+      
+    this.produkService.getProdukById(this.produkId, this.cabangTokoId).subscribe(
+      (data) => { this.produk = data; }
+    )
   }
 
   showAlertHapus() {
@@ -48,8 +46,17 @@ export class DetailProdukPage implements OnInit {
 
   hapusProduk() {
     this.showAlert = false;
-    this.produkService.hapusProduk(this.produkId);
-    this.router.navigate(['/list-produk']);
+    this.produkService.hapusProduk(this.produkId).subscribe(
+      (response:any) => {
+        if(response.result === 'success'){
+          alert("Success");
+          this.router.navigate(['/list-produk']);
+        }
+        else{
+          alert(response.message);
+        }
+      }
+    )
   }
 
   onAlertDismiss(){

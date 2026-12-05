@@ -13,7 +13,9 @@ import { AnimationController } from '@ionic/angular';
 export class ListProdukPage implements DoCheck {
   kataKunciPencarian: string = '';
   kategoriAktif: string = 'Semua';
-  produkTampil: Produk_Temp[] = [];
+  listProduk: any[] = [];
+  produkTampil: any[] = [];
+  cabangTokoId: number = 1;
 
   constructor(private produkService: ProdukService, private keranjangService: KeranjangService, private animationCtrl: AnimationController) { }
 
@@ -50,6 +52,9 @@ export class ListProdukPage implements DoCheck {
   }
 
   muatProduk() {
+    this.produkService.produkList(this.cabangTokoId).subscribe(
+      (data)=>{ this.listProduk = data; }
+    )
     const keyword = this.kataKunciPencarian.trim();
     this.filterProduk(keyword, this.kategoriAktif);
   }
@@ -57,10 +62,10 @@ export class ListProdukPage implements DoCheck {
   filterProduk(nama: string = "", kategori: string = "Semua") {
     if (nama === "") {
       if (kategori === "Semua") {
-        this.produkTampil = this.produkService.produkList;
+        this.produkTampil = this.listProduk;
       } else {
         let temporaryArray = [];
-        for (let produk of this.produkService.produkList) {
+        for (let produk of this.listProduk) {
           if (produk.kategori === kategori) {
             temporaryArray.push(produk);
           }
@@ -70,13 +75,13 @@ export class ListProdukPage implements DoCheck {
     } else {
       let temporaryArray = [];
       if (kategori === "Semua") {
-        for (let produk of this.produkService.produkList) {
+        for (let produk of this.listProduk) {
           if (produk.nama.toLowerCase().includes(nama.toLowerCase())) {
             temporaryArray.push(produk);
           }
         }
       } else {
-        for (let produk of this.produkService.produkList) {
+        for (let produk of this.listProduk) {
           if (produk.nama.toLowerCase().includes(nama.toLowerCase()) && produk.kategori === kategori) {
             temporaryArray.push(produk);
           }

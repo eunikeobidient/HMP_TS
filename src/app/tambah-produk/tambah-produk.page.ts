@@ -69,11 +69,18 @@ export class TambahProdukPage implements OnInit {
         this.produkBaru.kategori,
         Number(this.produkBaru.harga_beli),
         Number(this.produkBaru.harga_jual),
-        Number(this.produkBaru.stock),
         this.produkBaru.url || 'https://placehold.co/600x400/png'
-      );
-      this.showAlert = true;
-      this.clearPages();
+      ).subscribe(
+        (response: any) => {
+          if (response.result === 'success') {
+            alert("success")
+            this.showAlert = true;
+            this.clearPages();
+          }
+          else {
+            alert(response.message)
+          }
+        });
     }
   }
 

@@ -43,7 +43,7 @@ const routes: Routes = [
     canActivate: [AuthGuard]
   },
   {
-    path: 'detail-produk/:id',
+    path: 'detail-produk/:produkId/:tokoId',
     loadChildren: () => import('./detail-produk/detail-produk.module').then( m => m.DetailProdukPageModule),
     canActivate: [AuthGuard]
   },
@@ -53,7 +53,7 @@ const routes: Routes = [
     canActivate: [AuthGuard]
   },
   {
-    path: 'edit-produk/:id',
+    path: 'edit-produk/:produkId/:tokoId',
     loadChildren: () => import('./edit-produk/edit-produk.module').then( m => m.EditProdukPageModule),
     canActivate: [AuthGuard]
   },
@@ -63,7 +63,7 @@ const routes: Routes = [
     canActivate: [AuthGuard]
   },
   {
-    path: 'keranjang',
+    path: 'keranjang/:tokoId',
     loadChildren: () => import('./keranjang/keranjang.module').then( m => m.KeranjangPageModule),
     canActivate: [AuthGuard]
   },

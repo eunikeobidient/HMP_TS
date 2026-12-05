@@ -10,6 +10,8 @@ import { TransaksiService } from '../transaksi.service';
   standalone: false,
 })
 export class HomePage {
+  cabangTokoId: number = 1;
+  listProduk: any[] = [];
   jumlahProduk: number = 0;
   totalTransaksiHariIni: number = 0;
   produkTerlaris: any = null;
@@ -21,13 +23,19 @@ export class HomePage {
   ) { }
 
   ngOnInit() {
-    this.jumlahProduk = this.produkService.produkList.length;
+    this.produkService.produkList(this.cabangTokoId).subscribe(
+      (data)=>{ this.listProduk=data; }
+    )
+    this.jumlahProduk = this.listProduk.length;
     this.totalTransaksiHariIni = this.hitungTotalTransaksiHariIni();
     this.produkTerlaris = this.hitungProdukTerlaris();
   }
 
   ionViewWillEnter() {
-    this.jumlahProduk = this.produkService.produkList.length;
+    this.produkService.produkList(this.cabangTokoId).subscribe(
+      (data)=>{ this.listProduk=data; }
+    )
+    this.jumlahProduk = this.listProduk.length;
     this.totalTransaksiHariIni = this.hitungTotalTransaksiHariIni();
     this.produkTerlaris = this.hitungProdukTerlaris();
     this.cdr.detectChanges();
@@ -80,7 +88,7 @@ export class HomePage {
 
     if (namaTerlaris !== "") {
       let urlGambar = '';
-      for (let produk of this.produkService.produkList) {
+      for (let produk of this.listProduk) {
         if (produk.nama === namaTerlaris) {
           urlGambar = produk.url;
           break;

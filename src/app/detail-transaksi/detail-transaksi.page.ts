@@ -15,11 +15,14 @@ export class DetailTransaksiPage {
   constructor(private route: ActivatedRoute, private transaksiService: TransaksiService, private produkService: ProdukService) { }
   riwayatTransaksi: any[] = [];
   listProduk: any[] = [];
+  cabangTokoId:number = 1;
   
   ngOnInit() {
     this.route.params.subscribe(params => { this.index = Number(params['id']) || 0; })
     this.riwayatTransaksi = this.transaksiService.riwayatTransaksi;
-    this.listProduk = this.produkService.produkList;
+    this.produkService.produkList(this.cabangTokoId).subscribe(
+      (data)=>{ this.listProduk=data; }
+    )
   }
 
   showBulan(bulan: number): string {

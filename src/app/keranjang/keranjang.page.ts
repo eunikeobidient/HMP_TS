@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ItemKeranjang, KeranjangService } from '../keranjang.service';
 import { ProdukService } from '../produk.service';
 import { DetailTransaksi, RiwayatTransaksi, TransaksiService } from '../transaksi.service';
@@ -12,6 +12,7 @@ import { DetailTransaksi, RiwayatTransaksi, TransaksiService } from '../transaks
 })
 
 export class KeranjangPage {
+  cabangTokoId: number = 0;
   keranjangItem: ItemKeranjang[] = [];
   jenisPembayaran: string = 'Tunai';
   customerName = "";
@@ -25,10 +26,14 @@ export class KeranjangPage {
     private keranjang: KeranjangService,
     private produkService: ProdukService,
     private transaksiService: TransaksiService,
+    private route: ActivatedRoute,
     private router: Router
   ) { }
 
   ngOnInit() {
+    this.route.params.subscribe(
+      params => { this.cabangTokoId = Number(params['tokoId']); }
+    )
     this.keranjangItem = this.keranjang.listKeranjang;
   }
 
@@ -67,13 +72,22 @@ export class KeranjangPage {
 
     const detailTransaksi: DetailTransaksi[] = []
     for (let item of this.keranjang.listKeranjang) {
-      this.produkService.kurangiStok(item.produkId, item.qty);
-      let newDetailTransaksi = {
-        nama_produk: item.nama,
-        quantity: item.qty,
-        subtotal: item.harga_jual * item.qty
-      };
-      detailTransaksi.push(newDetailTransaksi);
+      this.produkService.kurangiStok(item.produkId, item.qty, item.tokoId).subscribe(
+        (response: any) => {
+          if (response.result === 'success') {
+            alert("Success");
+            let newDetailTransaksi = {
+              nama_produk: item.nama,
+              quantity: item.qty,
+              subtotal: item.harga_jual * item.qty
+            };
+            detailTransaksi.push(newDetailTransaksi);
+          }
+          else {
+            alert(response.message);
+          }
+        }
+      )
     }
 
     const now = new Date();
@@ -81,29 +95,47 @@ export class KeranjangPage {
     const bulan = now.getMonth() + 1;
     const tahun = now.getFullYear();
 
-    const noTransaksi = String(this.transaksiService.hitungJumlahTransaksiHariIni() + 1).padStart(3, '0');
-    const dd = String(tanggal).padStart(2, '0');
-    const mm = String(bulan).padStart(2, '0');
+    let jumlahTransaksiHariIni = Number(this.transaksiService.hitungJumlahTransaksiHariIni(this.cabangTokoId).subscribe(
+      (response: any) => {
+        if (response.result === 'success') {
+          const noTransaksi = String(jumlahTransaksiHariIni + 1).padStart(3, '0');
+          const cabangToko = String(this.cabangTokoId);
+          const dd = String(tanggal).padStart(2, '0');
+          const mm = String(bulan).padStart(2, '0');
 
-    const nota = "TMJ" + dd + mm + tahun + noTransaksi;
+          const nota = "TMJ" + cabangToko + dd + mm + tahun + noTransaksi;
 
-    const newTransaksi: RiwayatTransaksi = {
-      no_nota: nota,
-      tanggal: tanggal,
-      customer: this.customerName,
-      bulan: bulan,
-      tahun: tahun,
-      list_produk: detailTransaksi,
-      harga_total: this.getTotalHarga(),
-      jenis_transaksi: this.jenisPembayaran
-    }
+          this.transaksiService.tambahTotalTerjual(noTransaksi).subscribe(
+            (response: any) => {
+              if (response.result === 'success') {
+                this.transaksiService.tambahTransaksi(nota, this.cabangTokoId,
+                  tanggal, this.customerName, bulan, tahun, this.getTotalHarga(),
+                  this.jenisPembayaran
+                ).subscribe(
+                  (response: any) => {
+                    if (response.result === 'success') {
+                      this.keranjang.kosongkanKeranjang();
+                      this.hapusCustomerName();
+                      this.router.navigate(['/detail-transaksi', 0]);
+                    }
+                    else{
+                      alert(response.message);
+                    }
+                  }
+                )
+              }
+              else {
+                alert(response.message);
+              }
+            }
+          );
+        }
+        else {
+          alert(response.message);
+        }
+      }
+    ));
 
-    this.transaksiService.tambahTotalTerjual(newTransaksi);
-    this.transaksiService.riwayatTransaksi.unshift(newTransaksi);
-
-    this.keranjang.kosongkanKeranjang();
-    this.hapusCustomerName();
-    this.router.navigate(['/detail-transaksi', 0]);
   }
 
   hapusCustomerName() {

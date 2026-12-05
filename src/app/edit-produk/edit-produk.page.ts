@@ -10,36 +10,23 @@ import { ProdukService } from '../produk.service';
   standalone: false,
 })
 export class EditProdukPage implements OnInit {
-
-  produk = {
-    id: -1,
-    nama: '',
-    kategori: 'Sembako',
-    harga_beli: 0,
-    harga_jual: 0,
-    stock: 0,
-    url: ''
-  };
+  cabangTokoId: number = 0;
+  produkId = -1;
+  produk: any = null;
 
   isSubmitted = false;
   showAlert = false;
   public alertButtons = ['OK'];
 
   constructor(private route: ActivatedRoute, private router: Router, private produkService: ProdukService) { }
-  produkId = -1;
   ngOnInit() {
-    this.route.params.subscribe(params => this.produkId = Number(params['id']));
-    let data = this.produkService.getProdukById(this.produkId);
-    this.produk = {
-      id: data.id,
-      nama: data.nama,
-      kategori: data.kategori,
-      harga_beli: data.harga_beli,
-      harga_jual: data.harga_jual,
-      stock: data.stock,
-      url: data.url
-    };
-
+    this.route.params.subscribe(params => {
+      this.produkId = Number(params['produkId']);
+      this.cabangTokoId = Number(params['tokoId']);
+      this.produkService.getProdukById(this.produkId, this.cabangTokoId).subscribe(
+        (data) => { this.produk = data }
+      )
+    });
   }
 
   isInvalidNama(): boolean {
@@ -80,10 +67,28 @@ export class EditProdukPage implements OnInit {
         this.produk.kategori,
         this.produk.harga_beli,
         this.produk.harga_jual,
-        this.produk.stock,
         this.produk.url || 'https://placehold.co/600x400/png'
-      );
-      this.showAlert = true;
+      ).subscribe(
+        (response: any) => {
+          if (response.result === 'success') {
+            this.produkService.editStok(this.produk.id, this.produk.toko_id, this.produk.stock).subscribe(
+              (response: any) => {
+                if (response.result === 'success') {
+                  this.showAlert = true;
+                }
+                else {
+                  alert(response.message);
+                }
+              }
+            )
+          }
+          else {
+            alert(response.message);
+          }
+        }
+      )
+
+
     }
   }
 

@@ -313,6 +313,42 @@ export class TransaksiService {
         }
     ];*/
 
+    riwayatTransaksi(toko_id: number):Observable<any>{
+        const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
+        const body = new URLSearchParams();
+        body.set('toko_id', toko_id.toString());
+        const urlEncodedData = body.toString();
+        return this.http.post("https://ubaya.fun/hybrid/160424019/simobile/riwayat_transaksi.php", urlEncodedData, { headers });
+    }
+
+    tambahTransaksi(no_nota: string, toko_id: number, tanggal: number, customer: string, bulan: number, 
+        tahun: number, harga_total: number, jenis_transaksi: string):Observable<any>{
+        const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
+        const body = new URLSearchParams();
+        body.set('no_nota', no_nota);
+        body.set('toko_id', toko_id.toString());
+        body.set('tanggal', tanggal.toString());
+        body.set('customer', customer);
+        body.set('bulan', bulan.toString());
+        body.set('tahun', tahun.toString());
+        body.set('harga_total', harga_total.toString());
+        body.set('jenis_transaksi', jenis_transaksi);
+        const urlEncodedData = body.toString();
+        return this.http.post("https://ubaya.fun/hybrid/160424019/simobile/tambah_transaksi.php", urlEncodedData, { headers })
+    }
+
+    tambahProdukTransaksi(no_nota: string, toko_id: number, produk_id: number, quantity: number, 
+        subtotal: number):Observable<any>{
+        const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
+        const body = new URLSearchParams();
+        body.set('no_nota', no_nota);
+        body.set('toko_id', toko_id.toString());
+        body.set('produk_id', produk_id.toString());
+        body.set('quantity', quantity.toString());
+        const urlEncodedData = body.toString();
+        return this.http.post("https://ubaya.fun/hybrid/160424019/simobile/tambah_produk_transaksi.php", urlEncodedData, { headers });
+    }
+
     currentDate = new Date();
 
     listBulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
@@ -321,33 +357,27 @@ export class TransaksiService {
         return this.listBulan[bulan - 1];
     }
 
-    hitungJumlahTransaksiHariIni(): number {
-        const now = new Date();
-        const tanggalHariini = now.getDate();
-        const bulanHariini = now.getMonth() + 1;
-        const tahunHariini = now.getFullYear();
-        /*let count = 0;
-        for (let transaksi of this.riwayatTransaksi) {
-            if (transaksi.tanggal === tanggalHariini && transaksi.bulan === bulanHariini && transaksi.tahun === tahunHariini) {
-                count++;
-            }
-        }
-        return count;*/
+    hitungJumlahTransaksiHariIni(toko_id:number): Observable<any> {
+        const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
+        const body = new URLSearchParams();
+        body.set('toko_id', toko_id.toString());
+        const urlEncodedData = body.toString();
+        return this.http.post("https://ubaya.fun/hybrid/160424019/simobile/hitung_jumlah_transaksi_hari_ini.php", urlEncodedData, { headers });
     }
 
-    tambahTotalTerjual(newTransaksi: RiwayatTransaksi) {
-        for (let produkBeli of newTransaksi.list_produk) {
-            for (let produk of this.produkService.produkList) {
-                if (produk.nama == produkBeli.nama_produk) {
-                    produk.terjual += produkBeli.quantity;
-                }
-            }
-        }
+    tambahTotalTerjual(no_nota: string): Observable<any> {
+        const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
+        const body = new URLSearchParams();
+        body.set('no_nota', no_nota);
+        const urlEncodedData = body.toString();
+        return this.http.post("https://ubaya.fun/hybrid/160424019/simobile/tambah_total_terjual.php", urlEncodedData, { headers });
     }
 
+    /*
     showRiwayatProduk(bulan: number, tahun: number): RiwayatProduk[] {
-        let riwayatProduk: RiwayatProduk[] = [];
 
+        
+        let riwayatProduk: RiwayatProduk[] = [];
         for (let transaksi of this.riwayatTransaksi) {
             if (bulan != 0 && (transaksi.bulan != bulan || transaksi.tahun != tahun)) {
                 continue;
@@ -381,6 +411,6 @@ export class TransaksiService {
         }
 
         return riwayatProduk;
-    }
+    }*/
 }
 
