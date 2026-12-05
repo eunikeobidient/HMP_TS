@@ -12,6 +12,8 @@ export class TransaksiPage {
   jenisTampilan: string = "semua";
   filterBulan: number = 0;
   filterTahun: number = 0;
+  riwayatTransaksi: any[] = [];
+  cabangTokoId: number = 1;
 
   constructor(
     private transaksiService: TransaksiService,
@@ -27,7 +29,10 @@ export class TransaksiPage {
   }
 
   ambilSemuaTransaksi(): any[] {
-    return this.transaksiService.riwayatTransaksi;
+    this.transaksiService.riwayatTransaksi(this.cabangTokoId).subscribe(
+      (data)=>{ this.riwayatTransaksi = data; }
+    )
+    return this.riwayatTransaksi;
   }
 
   showHeaderBulanTahun(bulan: number, tahun: number): string {
@@ -66,7 +71,8 @@ export class TransaksiPage {
   }
 
   filterRiwayatProduk(bulan: number = 0, tahun: number = 0): RiwayatProduk[] {
-    return this.transaksiService.showRiwayatProduk(bulan, tahun);
+    return []
+    //return this.transaksiService.showRiwayatProduk(bulan, tahun);
   }
 
   hapusFilterBulanTahun() {

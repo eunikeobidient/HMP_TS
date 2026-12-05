@@ -19,7 +19,9 @@ export class DetailTransaksiPage {
   
   ngOnInit() {
     this.route.params.subscribe(params => { this.index = Number(params['id']) || 0; })
-    this.riwayatTransaksi = this.transaksiService.riwayatTransaksi;
+    this.transaksiService.riwayatTransaksi(this.cabangTokoId).subscribe(
+      (data)=>{ this.riwayatTransaksi = data; }
+    )
     this.produkService.produkList(this.cabangTokoId).subscribe(
       (data)=>{ this.listProduk=data; }
     )
