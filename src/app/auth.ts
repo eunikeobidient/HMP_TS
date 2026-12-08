@@ -1,22 +1,29 @@
-import { Service } from '@angular/core';
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 
-@Service()
+@Injectable({
+    providedIn: 'root'
+})
 export class Auth {
     static isLoggedIn = false;
-    static username = "admin";
-    static password = "admin123";
+    //static username = "admin";
+    //static password = "admin123";
 
-    doLogin(username:string, password:string): boolean{
-        if(username === Auth.username && password === Auth.password){
-            Auth.isLoggedIn = true;
-            return true;
-        } else{
-            Auth.isLoggedIn = false;
-            return false;
-        }
+    constructor(private http: HttpClient) { }
+
+    doLogin(username: string, password: string): Observable<any> {
+        const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
+        const body = new URLSearchParams();
+        body.set('username', username);
+        body.set('password', password);
+        const urlEncodedData = body.toString();
+        return this.http.post("https://ubaya.fun/hybrid/160424019/simobile/login.php", urlEncodedData, { headers });
     }
 
-    doLogout(){
+    doLogout() {
         Auth.isLoggedIn = false;
+        localStorage.removeItem("app_username")
+        localStorage.removeItem("app_fullname")
     }
 }

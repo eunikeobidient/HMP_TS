@@ -1,6 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { ProdukService } from '../produk.service';
+import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 
 @Component({
   selector: 'app-tambah-produk',
@@ -22,6 +23,10 @@ export class TambahProdukPage implements OnInit {
   isSubmitted = false;
   showAlert = false;
   public alertButtons = ['OK'];
+
+  base64: any
+  imageType: string = 'URL'
+
 
   constructor(
     private produkService: ProdukService,
@@ -59,25 +64,38 @@ export class TambahProdukPage implements OnInit {
     this.isSubmitted = true;
 
     if (this.isFormValid()) {
-      this.produkService.tambahProduk(
-        this.produkBaru.nama,
-        this.produkBaru.kategori,
-        Number(this.produkBaru.harga_beli),
-        Number(this.produkBaru.harga_jual),
-        this.produkBaru.url || 'https://placehold.co/600x400/png'
-      ).subscribe(
-        (response: any) => {
-          if (response.result === 'success') {
-            this.cdr.markForCheck();  
-            alert("success")
-            this.showAlert = true;
-            this.clearPages();
+      if (this.imageType == 'Camera') {
+        this.produkBaru.url = "https://ubaya.fun/hybrid/160424019/simobile/images/" + this.produkBaru.nama + ".png"
+        this.produkService.uploadImage(this.produkBaru.nama, this.base64).subscribe(
+          (response: any) => {
+            if (response.result === 'success') {
+              alert("photo uploaded");
+              this.tambahProdukkeDatabase();
+            }
           }
-          else {
-            alert(response.message)
-          }
-        });
+        )
+      }
     }
+  }
+
+  tambahProdukkeDatabase() {
+    this.produkService.tambahProduk(
+      this.produkBaru.nama,
+      this.produkBaru.kategori,
+      Number(this.produkBaru.harga_beli),
+      Number(this.produkBaru.harga_jual),
+      this.produkBaru.url || 'https://placehold.co/600x400/png'
+    ).subscribe(
+      (response: any) => {
+        if (response.result === 'success') {
+          this.showAlert = true;
+          this.clearPages();
+          this.cdr.markForCheck();
+        }
+        else {
+          alert(response.message)
+        }
+      });
   }
 
   clearPages() {
@@ -99,4 +117,15 @@ export class TambahProdukPage implements OnInit {
   batal() {
     this.router.navigate(['/list-produk']);
   }
+
+  async captureImage() {
+    const image = await Camera.getPhoto({
+      quality: 50,
+      resultType: CameraResultType.Base64,
+      source: CameraSource.Camera,
+    });
+    const base64Image = 'data:image/png;base64,' + image.base64String;
+    this.base64 = base64Image;
+  }
+
 }

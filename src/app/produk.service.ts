@@ -20,7 +20,7 @@ export interface Produk_Temp {
 })
 
 export class ProdukService {
-    constructor(private http: HttpClient){ }
+    constructor(private http: HttpClient) { }
 
     /*produkList: Produk_Temp[] = [
         { id: 1, nama: 'Beras Premium 5kg', kategori: 'Sembako', harga_beli: 58000, harga_jual: 65000, stock: 15, url: 'https://order.lottemart.co.id/_next/image?url=https%3A%2F%2Fcoreimages.lottemart.co.id%2Ford%2F06%2F1092483000&w=1920&q=75', terjual: 0 },
@@ -35,7 +35,7 @@ export class ProdukService {
         { id: 10, nama: 'Pasta Gigi 150g', kategori: 'Perlengkapan', harga_beli: 12000, harga_jual: 15000, stock: 15, url: 'https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/catalog-image/102/MTA-173268282/pepsodent_pepsodent-pasta-gigi-ekonomis-150-g_full01.jpg', terjual: 0 }
     ];*/
 
-    produkList(toko_id: number):Observable<any>{
+    produkList(toko_id: number): Observable<any> {
         const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
         const body = new URLSearchParams();
         body.set('toko_id', toko_id.toString());
@@ -43,11 +43,11 @@ export class ProdukService {
         return this.http.post("https://ubaya.fun/hybrid/160424019/simobile/produk_list.php", urlEncodedData, { headers });
     }
 
-    tokoList():Observable<any>{
+    tokoList(): Observable<any> {
         return this.http.get("https://ubaya.fun/hybrid/160424019/simobile/toko_list.php");
     }
 
-    getProdukById(produk_id: number, toko_id: number):Observable<any> {
+    getProdukById(produk_id: number, toko_id: number): Observable<any> {
         const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
         const body = new URLSearchParams();
         body.set('produk_id', produk_id.toString());
@@ -56,7 +56,7 @@ export class ProdukService {
         return this.http.post("https://ubaya.fun/hybrid/160424019/simobile/get_produk_by_id.php", urlEncodedData, { headers });
     }
 
-    getTokoById(toko_id:number):Observable<any>{
+    getTokoById(toko_id: number): Observable<any> {
         const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
         const body = new URLSearchParams();
         body.set('toko_id', toko_id.toString());
@@ -64,8 +64,8 @@ export class ProdukService {
         return this.http.post("https://ubaya.fun/hybrid/160424019/simobile/get_toko_by_id.php", urlEncodedData, { headers });
     }
 
-    tambahProduk(nama: string, kategori: string, harga_beli: number, harga_jual: number, url: string):Observable<any> {
-        const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded'});
+    tambahProduk(nama: string, kategori: string, harga_beli: number, harga_jual: number, url: string): Observable<any> {
+        const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
         const body = new URLSearchParams();
         body.set('nama', nama);
         body.set('kategori', kategori);
@@ -76,8 +76,8 @@ export class ProdukService {
         return this.http.post("https://ubaya.fun/hybrid/160424019/simobile/tambah_produk.php", urlEncodedData, { headers })
     }
 
-    editProduk(id: number, nama: string, kategori: string, harga_beli: number, harga_jual: number, url: string):Observable<any> {
-        const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded'});
+    editProduk(id: number, nama: string, kategori: string, harga_beli: number, harga_jual: number, url: string): Observable<any> {
+        const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
         const body = new URLSearchParams();
         body.set('nama', nama);
         body.set('kategori', kategori);
@@ -89,7 +89,7 @@ export class ProdukService {
         return this.http.post("https://ubaya.fun/hybrid/160424019/simobile/edit_produk.php", urlEncodedData, { headers })
     }
 
-    hapusProduk(id: number):Observable<any> {
+    hapusProduk(id: number): Observable<any> {
         const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
         const body = new URLSearchParams();
         body.set('produk_id', id.toString());
@@ -97,7 +97,7 @@ export class ProdukService {
         return this.http.post("https://ubaya.fun/hybrid/160424019/simobile/hapus_produk.php", urlEncodedData, { headers });
     }
 
-    editStok(produk_id: number, toko_id:number, stok: number): Observable<any>{
+    editStok(produk_id: number, toko_id: number, stok: number): Observable<any> {
         const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
         const body = new URLSearchParams();
         body.set('produk_id', produk_id.toString());
@@ -107,7 +107,7 @@ export class ProdukService {
         return this.http.post("https://ubaya.fun/hybrid/160424019/simobile/edit_stok.php", urlEncodedData, { headers });
     }
 
-    kurangiStok(produk_id: number, toko_id:number, jumlah: number): Observable<any> {
+    kurangiStok(produk_id: number, toko_id: number, jumlah: number): Observable<any> {
         const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
         const body = new URLSearchParams();
         body.set('produk_id', produk_id.toString());
@@ -124,5 +124,15 @@ export class ProdukService {
         const urlEncodedData = body.toString();
         return this.http.post("https://ubaya.fun/hybrid/160424019/simobile/find_produk_url.php", urlEncodedData, { headers });
     }
+
+    uploadImage(p_name: string, p_base64: string) {
+        const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
+        const body = new URLSearchParams();
+        body.set('name', p_name.toString());
+        body.set('base64', p_base64.toString());
+        const urlEncodedData = body.toString();
+        return this.http.post("https://ubaya.fun/hybrid/160424019/simobile/upload_image.php", urlEncodedData, { headers });
+    }
+
 }
 

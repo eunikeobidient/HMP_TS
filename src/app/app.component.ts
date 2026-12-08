@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { Auth } from './auth';
 import { Router } from '@angular/router';
+import { defineCustomElements } from '@ionic/pwa-elements/loader';
 
 @Component({
   selector: 'app-root',
@@ -10,6 +11,10 @@ import { Router } from '@angular/router';
 })
 export class AppComponent {
   constructor(private authService: Auth, private router: Router) {
+    defineCustomElements(window);
+    if(localStorage.getItem("app_dark_mode") === "true"){
+      document.body.classList.add('dark');
+    }
   }
   get isLoggedIn(): boolean{
     return Auth.isLoggedIn;

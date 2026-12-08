@@ -2,6 +2,7 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Router } from '@angular/router';
 import { ProdukService } from '../produk.service';
+import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 
 @Component({
   selector: 'app-edit-produk',
@@ -18,6 +19,9 @@ export class EditProdukPage implements OnInit {
   isSubmitted = false;
   showAlert = false;
   public alertButtons = ['OK'];
+
+  base64: any
+  imageType: string = 'URL'
 
   constructor(private route: ActivatedRoute, private router: Router, private produkService: ProdukService, private cdr: ChangeDetectorRef) { }
   ngOnInit() {
@@ -71,36 +75,48 @@ export class EditProdukPage implements OnInit {
     this.isSubmitted = true;
 
     if (this.isFormValid()) {
-      this.produkService.editProduk(
-        this.produk.id,
-        this.produk.nama,
-        this.produk.kategori,
-        this.produk.harga_beli,
-        this.produk.harga_jual,
-        this.produk.url || 'https://placehold.co/600x400/png'
-      ).subscribe(
-        (response: any) => {
-          if (response.result === 'success') {
-            this.produkService.editStok(this.produk.id, this.cabangTokoId, this.produk.stok).subscribe(
-              (response: any) => {
-                if (response.result === 'success') {
-                  this.showAlert = true;
-                  this.cdr.markForCheck();
-                }
-                else {
-                  alert(response.message);
-                }
-              }
-            )
+      if (this.imageType == 'Camera') {
+        this.produk.url = "https://ubaya.fun/hybrid/160424019/simobile/images/" + this.produk.nama + ".png"
+        this.produkService.uploadImage(this.produk.nama, this.base64).subscribe(
+          (response: any) => {
+            if (response.result === 'success') {
+              alert("photo uploaded");
+              this.updateProdukKeDatabase();
+            }
           }
-          else {
-            alert(response.message);
-          }
-        }
-      )
-
-
+        )
+      }
     }
+  }
+
+  updateProdukKeDatabase() {
+    this.produkService.editProduk(
+      this.produk.id,
+      this.produk.nama,
+      this.produk.kategori,
+      this.produk.harga_beli,
+      this.produk.harga_jual,
+      this.produk.url || 'https://placehold.co/600x400/png'
+    ).subscribe(
+      (response: any) => {
+        if (response.result === 'success') {
+          this.produkService.editStok(this.produk.id, this.cabangTokoId, this.produk.stok).subscribe(
+            (response: any) => {
+              if (response.result === 'success') {
+                this.showAlert = true;
+                this.cdr.markForCheck();
+              }
+              else {
+                alert(response.message);
+              }
+            }
+          )
+        }
+        else {
+          alert(response.message);
+        }
+      }
+    )
   }
 
   onAlertDismiss() {
@@ -112,5 +128,16 @@ export class EditProdukPage implements OnInit {
   cabangToko(nama_toko: string = "") {
     return nama_toko.trim().split(' ').pop();
   }
+
+  async captureImage() {
+    const image = await Camera.getPhoto({
+      quality: 50,
+      resultType: CameraResultType.Base64,
+      source: CameraSource.Camera,
+    });
+    const base64Image = 'data:image/png;base64,' + image.base64String;
+    this.base64 = base64Image;
+  }
+
 
 }
