@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Router } from '@angular/router';
 import { ProdukService } from '../produk.service';
@@ -12,19 +12,29 @@ import { ProdukService } from '../produk.service';
 export class EditProdukPage implements OnInit {
   cabangTokoId: number = 0;
   produkId = -1;
-  produk: any = null;
+  produk: any = {};
+  toko: any = {};
 
   isSubmitted = false;
   showAlert = false;
   public alertButtons = ['OK'];
 
-  constructor(private route: ActivatedRoute, private router: Router, private produkService: ProdukService) { }
+  constructor(private route: ActivatedRoute, private router: Router, private produkService: ProdukService, private cdr: ChangeDetectorRef) { }
   ngOnInit() {
     this.route.params.subscribe(params => {
       this.produkId = Number(params['produkId']);
       this.cabangTokoId = Number(params['tokoId']);
       this.produkService.getProdukById(this.produkId, this.cabangTokoId).subscribe(
-        (data) => { this.produk = data }
+        (data) => {
+          this.produk = data[0];
+          this.cdr.markForCheck();
+        }
+      )
+      this.produkService.getTokoById(this.cabangTokoId).subscribe(
+        (data) => {
+          this.toko = data[0];
+          this.cdr.markForCheck();
+        }
       )
     });
   }
@@ -46,7 +56,7 @@ export class EditProdukPage implements OnInit {
   }
 
   isInvalidStock(): boolean {
-    return this.isSubmitted && this.produk.stock < 0;
+    return this.isSubmitted && this.produk.stok < 0;
   }
 
   isFormValid(): boolean {
@@ -71,10 +81,11 @@ export class EditProdukPage implements OnInit {
       ).subscribe(
         (response: any) => {
           if (response.result === 'success') {
-            this.produkService.editStok(this.produk.id, this.produk.toko_id, this.produk.stock).subscribe(
+            this.produkService.editStok(this.produk.id, this.cabangTokoId, this.produk.stok).subscribe(
               (response: any) => {
                 if (response.result === 'success') {
                   this.showAlert = true;
+                  this.cdr.markForCheck();
                 }
                 else {
                   alert(response.message);
@@ -96,6 +107,10 @@ export class EditProdukPage implements OnInit {
     this.showAlert = false;
     this.isSubmitted = false;
     this.router.navigate(['/list-produk']);
+  }
+
+  cabangToko(nama_toko: string = "") {
+    return nama_toko.trim().split(' ').pop();
   }
 
 }

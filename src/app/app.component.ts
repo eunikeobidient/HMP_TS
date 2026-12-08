@@ -9,8 +9,8 @@ import { Router } from '@angular/router';
   standalone: false,
 })
 export class AppComponent {
-  constructor(private authService: Auth, private router: Router) {}
-
+  constructor(private authService: Auth, private router: Router) {
+  }
   get isLoggedIn(): boolean{
     return Auth.isLoggedIn;
   }

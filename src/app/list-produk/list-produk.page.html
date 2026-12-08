@@ -23,35 +23,50 @@
     </ion-button>
   </div>
 
-  <div class="filter-kategori">
-    <ion-label class="filter-label">Kategori:</ion-label>
-    <ion-select [(ngModel)]="kategoriAktif" (ionChange)="muatProduk()" interface="popover" class="kategori-select">
-      <ion-select-option value="Semua">Semua</ion-select-option>
-      <ion-select-option value="Sembako">Sembako</ion-select-option>
-      <ion-select-option value="Makanan">Makanan</ion-select-option>
-      <ion-select-option value="Minuman">Minuman</ion-select-option>
-      <ion-select-option value="Perlengkapan">Perlengkapan</ion-select-option>
-    </ion-select>
-  </div>
+  <ion-grid>
+    <ion-row>
+      <ion-col>
+        <div class="filter-kategori">
+          <ion-label class="filter-label">Kategori:</ion-label>
+          <ion-select [(ngModel)]="kategoriAktif" (ionChange)="muatProduk()" interface="popover"
+            class="kategori-select">
+            <ion-select-option value="Semua">Semua</ion-select-option>
+            <ion-select-option value="Sembako">Sembako</ion-select-option>
+            <ion-select-option value="Makanan">Makanan</ion-select-option>
+            <ion-select-option value="Minuman">Minuman</ion-select-option>
+            <ion-select-option value="Perlengkapan">Perlengkapan</ion-select-option>
+          </ion-select>
+        </div>
+      </ion-col>
+      <ion-col>
+        <div class="filter-cabang">
+          <ion-label class="filter-label">Cabang:</ion-label>
+          <ion-select [(ngModel)]="cabangTokoId" (ionChange)="muatProduk()" interface="popover">
+            <ion-select-option *ngFor="let toko of listToko" value="{{toko.id}}">{{cabangToko(toko.nama)}}</ion-select-option>
+          </ion-select>
+        </div>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
 
   <ion-card class="product-cards" *ngFor="let product of produkTampil">
-    <ion-card-header routerLink="/detail-produk/{{product.id}}">
+    <ion-card-header routerLink="/detail-produk/{{product.id}}/{{cabangTokoId}}">
       <ion-card-title class="custom-title" color="primary">{{ product.nama }}</ion-card-title>
     </ion-card-header>
 
     <ion-card-content class="product-content">
-      <ion-thumbnail class="product-thumb" routerLink="/detail-produk/{{product.id}}">
+      <ion-thumbnail class="product-thumb" routerLink="/detail-produk/{{product.id}}/{{cabangTokoId}}">
         <ion-img [src]="product.url || 'https://placehold.co/600x400/png'" [alt]="product.nama"
           class="product-image"></ion-img>
       </ion-thumbnail>
 
       <div class="product-info">
-        <ion-label class="stock-label">Stok {{ product.stock }}</ion-label>
+        <ion-label class="stock-label">Stok {{ product.stok }}</ion-label>
         <ion-label class="price-label">Rp {{ product.harga_jual | number }}</ion-label>
       </div>
     </ion-card-content>
     <div class="product-qty-btn">
-      <ion-button *ngIf="getQty(product.id) === 0" (click)="tambahItem(product)" [disabled]="product.stock === 0">
+      <ion-button *ngIf="getQty(product.id) === 0" (click)="tambahItem(product)" [disabled]="product.stok === 0">
         <ion-icon name="add-outline"></ion-icon>
       </ion-button>
 
@@ -63,7 +78,7 @@
         <span class="counter-text">{{ getQty(product.id) }}</span>
 
         <ion-button fill="clear" class="counter-btn" (click)="tambahQty(product.id)"
-          [disabled]="getQty(product.id) >= product.stock">
+          [disabled]="getQty(product.id) >= product.stok">
           <ion-icon name="add"></ion-icon>
         </ion-button>
       </div>
@@ -80,8 +95,9 @@
     <p>Tidak ada produk ditemukan.</p>
   </div>
 
-  <ion-fab vertical="bottom" horizontal="end" slot="fixed" class="floating-cart-container" *ngIf="hitungTotalKeranjang() > 0">
-    <ion-fab-button color="success" class="cart-button" routerLink="/keranjang">
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed" class="floating-cart-container"
+    *ngIf="hitungTotalKeranjang() > 0">
+    <ion-fab-button color="success" class="cart-button" routerLink="/keranjang/{{cabangTokoId}}">
       <ion-icon name="cart-outline"></ion-icon>
     </ion-fab-button>
     <ion-badge id="badgeKeranjang" color="danger" class="floating-cart-badge">

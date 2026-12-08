@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Produk_Temp, ProdukService } from '../produk.service';
 
@@ -11,7 +11,8 @@ import { Produk_Temp, ProdukService } from '../produk.service';
 export class DetailProdukPage implements OnInit {
   produkId = -1;
   cabangTokoId = 0;
-  produk: any = null;
+  produk: any = {};
+  toko: any = {};
 
   showAlert = false;
   public alertButtons = [
@@ -27,17 +28,26 @@ export class DetailProdukPage implements OnInit {
     }
   ];
 
-  constructor(private route: ActivatedRoute, private router: Router, private produkService: ProdukService) { }
+  constructor(private route: ActivatedRoute, private router: Router, private produkService: ProdukService,
+    private cdr: ChangeDetectorRef) { }
 
   ngOnInit() {
     this.route.params.subscribe(params => {
       this.produkId = Number(params['produkId']);
       this.cabangTokoId = Number(params['tokoId']);
+      this.produkService.getProdukById(this.produkId, this.cabangTokoId).subscribe(
+        (data) => {
+          this.produk = data[0];
+          this.cdr.markForCheck();
+        }
+      )
+      this.produkService.getTokoById(this.cabangTokoId).subscribe(
+        (data) => {
+          this.toko = data[0];
+          this.cdr.markForCheck();
+        }
+      )
     })
-      
-    this.produkService.getProdukById(this.produkId, this.cabangTokoId).subscribe(
-      (data) => { this.produk = data; }
-    )
   }
 
   showAlertHapus() {
@@ -47,20 +57,25 @@ export class DetailProdukPage implements OnInit {
   hapusProduk() {
     this.showAlert = false;
     this.produkService.hapusProduk(this.produkId).subscribe(
-      (response:any) => {
-        if(response.result === 'success'){
+      (response: any) => {
+        if (response.result === 'success') {
+          this.cdr.markForCheck();
           alert("Success");
           this.router.navigate(['/list-produk']);
         }
-        else{
+        else {
           alert(response.message);
         }
       }
     )
   }
 
-  onAlertDismiss(){
+  onAlertDismiss() {
     this.showAlert = false;
+  }
+
+  cabangToko(nama_toko: string = "") {
+    return nama_toko.trim().split(' ').pop();
   }
 
 }

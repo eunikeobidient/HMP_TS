@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { ProdukService } from '../produk.service';
 
@@ -16,7 +16,6 @@ export class TambahProdukPage implements OnInit {
     kategori: 'Sembako',
     harga_beli: 0,
     harga_jual: 0,
-    stock: 0,
     url: ''
   };
 
@@ -26,7 +25,8 @@ export class TambahProdukPage implements OnInit {
 
   constructor(
     private produkService: ProdukService,
-    private router: Router
+    private router: Router,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit() {
@@ -48,16 +48,11 @@ export class TambahProdukPage implements OnInit {
     return this.isSubmitted && this.produkBaru.harga_jual <= 0;
   }
 
-  isInvalidStock(): boolean {
-    return this.isSubmitted && this.produkBaru.stock < 0;
-  }
-
   isFormValid(): boolean {
     return !this.isInvalidNama() &&
       !this.isInvalidKategori() &&
       !this.isInvalidHargaBeli() &&
-      !this.isInvalidHargaJual() &&
-      !this.isInvalidStock();
+      !this.isInvalidHargaJual()
   }
 
   simpanProduk() {
@@ -73,6 +68,7 @@ export class TambahProdukPage implements OnInit {
       ).subscribe(
         (response: any) => {
           if (response.result === 'success') {
+            this.cdr.markForCheck();  
             alert("success")
             this.showAlert = true;
             this.clearPages();
@@ -90,7 +86,6 @@ export class TambahProdukPage implements OnInit {
       kategori: 'Sembako',
       harga_beli: 0,
       harga_jual: 0,
-      stock: 0,
       url: ''
     };
   }

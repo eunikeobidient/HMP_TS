@@ -1,7 +1,7 @@
 <ion-header [translucent]="true">
   <ion-toolbar color="primary">
     <ion-buttons slot="start">
-      <ion-button routerLink="/detail-produk/{{produkId}}">
+      <ion-button routerLink="/detail-produk/{{produkId}}/{{cabangTokoId}}">
         <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
       </ion-button>
     </ion-buttons>
@@ -50,7 +50,7 @@
     </div>
 
     <ion-item>
-      <ion-input label="Stok *" labelPlacement="stacked" type="number" [(ngModel)]="produk.stock" name="stock"
+      <ion-input label="Stok (Hanya untuk cabang {{cabangToko(toko.nama)}})*" labelPlacement="stacked" type="number" [(ngModel)]="produk.stok" name="stock"
         placeholder="Contoh: 10"></ion-input>
     </ion-item>
     <div class="error-message" *ngIf="isInvalidStock()">
@@ -76,7 +76,7 @@
       [buttons]="alertButtons" (didDismiss)="onAlertDismiss()">
     </ion-alert>
 
-    <ion-button expand="block" color="medium" fill="clear" routerLink="/detail-produk/{{produkId}}">
+    <ion-button expand="block" color="medium" fill="clear" routerLink="/detail-produk/{{produkId}}/{{cabangTokoId}}">
       Batal
     </ion-button>
   </div>

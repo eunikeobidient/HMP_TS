@@ -36,10 +36,14 @@
         </ion-row>
         <ion-row>
           <ion-col><ion-card-subtitle class="property-label">Stok</ion-card-subtitle></ion-col>
-          <ion-col><ion-card-subtitle class="value-label">: {{produk.stock}} pcs</ion-card-subtitle></ion-col>
+          <ion-col><ion-card-subtitle class="value-label">: {{produk.stok}} pcs</ion-card-subtitle></ion-col>
+        </ion-row>
+        <ion-row>
+          <ion-col><ion-card-subtitle class="property-label">Cabang</ion-card-subtitle></ion-col>
+          <ion-col><ion-card-subtitle class="value-label">: {{cabangToko(toko.nama)}}</ion-card-subtitle></ion-col>
         </ion-row>
       </ion-grid>
-      <ion-button class="btn-bottom" color="success" routerLink="/edit-produk/{{produk.id}}">
+      <ion-button class="btn-bottom" color="success" routerLink="/edit-produk/{{produk.id}}/{{cabangTokoId}}">
         <ion-label class="btn-label">Edit</ion-label>
       </ion-button>
       <ion-button class="btn-bottom" color="danger" (click)="showAlertHapus()">

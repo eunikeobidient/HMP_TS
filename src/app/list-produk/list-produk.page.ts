@@ -1,4 +1,4 @@
-import { Component, OnInit, DoCheck } from '@angular/core';
+import { Component, OnInit, DoCheck, ChangeDetectorRef } from '@angular/core';
 import { ProdukService, Produk_Temp } from '../produk.service';
 import { KeranjangService } from '../keranjang.service';
 import { AnimationController } from '@ionic/angular';
@@ -11,13 +11,15 @@ import { AnimationController } from '@ionic/angular';
 })
 
 export class ListProdukPage implements DoCheck {
-  kataKunciPencarian: string = '';
+  kataKunciPencarian: string = "";
   kategoriAktif: string = 'Semua';
   listProduk: any[] = [];
   produkTampil: any[] = [];
+  listToko:any[] = [];
   cabangTokoId: number = 1;
 
-  constructor(private produkService: ProdukService, private keranjangService: KeranjangService, private animationCtrl: AnimationController) { }
+  constructor(private produkService: ProdukService, private keranjangService: KeranjangService, 
+    private animationCtrl: AnimationController, private cdr:ChangeDetectorRef) { }
 
   ngOnInit() {
     this.muatProduk();
@@ -49,14 +51,31 @@ export class ListProdukPage implements DoCheck {
 
   ionViewWillEnter() {
     this.muatProduk();
+    this.muatToko();
+  }
+
+  muatToko(){
+    this.produkService.tokoList().subscribe(
+      (data) => {
+        this.listToko = data;
+        this.cdr.markForCheck();
+      }
+    )
+  }
+
+  cabangToko(nama_toko: string){
+    return nama_toko.trim().split(' ').pop();
   }
 
   muatProduk() {
     this.produkService.produkList(this.cabangTokoId).subscribe(
-      (data)=>{ this.listProduk = data; }
+      (data) => {
+        this.listProduk = data;
+        const keyword = this.kataKunciPencarian.trim();
+        this.filterProduk(keyword, this.kategoriAktif);
+        this.cdr.markForCheck();
+      }
     )
-    const keyword = this.kataKunciPencarian.trim();
-    this.filterProduk(keyword, this.kategoriAktif);
   }
 
   filterProduk(nama: string = "", kategori: string = "Semua") {

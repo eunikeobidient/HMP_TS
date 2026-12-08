@@ -43,6 +43,10 @@ export class ProdukService {
         return this.http.post("https://ubaya.fun/hybrid/160424019/simobile/produk_list.php", urlEncodedData, { headers });
     }
 
+    tokoList():Observable<any>{
+        return this.http.get("https://ubaya.fun/hybrid/160424019/simobile/toko_list.php");
+    }
+
     getProdukById(produk_id: number, toko_id: number):Observable<any> {
         const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
         const body = new URLSearchParams();
@@ -50,6 +54,14 @@ export class ProdukService {
         body.set('toko_id', toko_id.toString());
         const urlEncodedData = body.toString();
         return this.http.post("https://ubaya.fun/hybrid/160424019/simobile/get_produk_by_id.php", urlEncodedData, { headers });
+    }
+
+    getTokoById(toko_id:number):Observable<any>{
+        const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
+        const body = new URLSearchParams();
+        body.set('toko_id', toko_id.toString());
+        const urlEncodedData = body.toString();
+        return this.http.post("https://ubaya.fun/hybrid/160424019/simobile/get_toko_by_id.php", urlEncodedData, { headers });
     }
 
     tambahProduk(nama: string, kategori: string, harga_beli: number, harga_jual: number, url: string):Observable<any> {

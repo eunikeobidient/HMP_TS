@@ -48,14 +48,6 @@
     </div>
 
     <ion-item>
-      <ion-input label="Stok *" labelPlacement="stacked" type="number" [(ngModel)]="produkBaru.stock" name="stock"
-        placeholder="Contoh: 10"></ion-input>
-    </ion-item>
-    <div class="error-message" *ngIf="isInvalidStock()">
-      <small>Stok tidak boleh kosong atau negatif.</small>
-    </div>
-
-    <ion-item>
       <ion-input label="URL Gambar (Opsional)" labelPlacement="stacked" type="url" [(ngModel)]="produkBaru.url"
         name="url" placeholder="https://..."></ion-input>
     </ion-item>
