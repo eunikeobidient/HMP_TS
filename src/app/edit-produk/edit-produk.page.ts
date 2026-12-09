@@ -76,6 +76,10 @@ export class EditProdukPage implements OnInit {
 
     if (this.isFormValid()) {
       if (this.imageType == 'Camera') {
+        if (!this.base64) {
+          alert('Silakan ambil foto terlebih dahulu.');
+          return;
+        }
         this.produk.url = "https://ubaya.fun/hybrid/160424019/simobile/images/" + this.produk.nama + ".png"
         this.produkService.uploadImage(this.produk.nama, this.base64).subscribe(
           (response: any) => {
@@ -85,6 +89,9 @@ export class EditProdukPage implements OnInit {
             }
           }
         )
+      }
+      else {
+        this.updateProdukKeDatabase();
       }
     }
   }
@@ -139,5 +146,19 @@ export class EditProdukPage implements OnInit {
     this.base64 = base64Image;
   }
 
+  async checkAndCapture() {
+    const status = await Camera.checkPermissions();
+
+    if (status.camera === 'denied') {
+      this.handleCameraDenied();
+      return;
+    }
+
+    await this.captureImage();
+  }
+
+  handleCameraDenied() {
+    alert('Camera access is blocked. Please enable camera permissions in your browser address bar settings.');
+  }
 
 }

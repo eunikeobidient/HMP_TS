@@ -54,7 +54,7 @@
       </ion-radio-group>
     </ion-item>
     <ion-item *ngIf="imageType=='Camera'">
-      <ion-button (click)="captureImage()">Capture Image</ion-button>
+      <ion-button (click)="checkAndCapture()">Capture Image</ion-button>
       <ion-img [src]="base64" *ngIf="base64"/>
     </ion-item>
     <ion-item *ngIf="imageType=='URL'">
