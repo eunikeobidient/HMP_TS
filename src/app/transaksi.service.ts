@@ -351,7 +351,7 @@ export class TransaksiService {
 
     currentDate = new Date();
 
-    listBulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+    listBulan = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Des"];
 
     showBulan(bulan: number): string {
         return this.listBulan[bulan - 1];
