@@ -16,7 +16,7 @@ export class TransaksiPage {
   riwayatTransaksi: any[] = [];
   riwayatProduk: any[] = [];
   daftarProdukPerBulan: any[] = [];
-  daftarTahun: number[] = [];       
+  daftarTahun: number[] = [];
   cabangTokoId: number = 0;
   listToko: any[] = [];
 
@@ -100,7 +100,7 @@ export class TransaksiPage {
       let indeksTerakhir = this.daftarProdukPerBulan.length - 1;
       this.daftarProdukPerBulan[indeksTerakhir].produkList.push(produk);
     }
-  } 
+  }
 
   showHeaderBulanTahun(bulan: number, tahun: number): string {
     return this.showBulan(bulan) + " " + tahun;

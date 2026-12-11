@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 
 export interface RiwayatTransaksi {
     no_nota: string;
+    toko_id: number;
     tanggal: number;
     customer: string;
     bulan: number;
@@ -16,15 +17,17 @@ export interface RiwayatTransaksi {
 
 export interface RiwayatProduk {
     id: number;
-    nama_produk: string;
-    jumlah_terjual: number;
+    nama: string;
+    quantity: number;
     bulan: number;
     tahun: number;
     url: string;
 }
 
 export interface DetailTransaksi {
-    nama_produk: string;
+    nama: string;
+    harga_jual: number;
+    url: string;
     quantity: number;
     subtotal: number;
 }
@@ -35,7 +38,7 @@ export interface DetailTransaksi {
 
 export class TransaksiService {
 
-    constructor(private produkService: ProdukService, private http:HttpClient){}
+    constructor(private produkService: ProdukService, private http: HttpClient) { }
     /*
     riwayatTransaksi: RiwayatTransaksi[] = [
         {
@@ -313,7 +316,7 @@ export class TransaksiService {
         }
     ];*/
 
-    riwayatTransaksi(toko_id: number):Observable<any>{
+    riwayatTransaksi(toko_id: number): Observable<any> {
         const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
         const body = new URLSearchParams();
         body.set('toko_id', toko_id.toString());
@@ -321,7 +324,7 @@ export class TransaksiService {
         return this.http.post("https://ubaya.fun/hybrid/160424019/simobile/riwayat_transaksi.php", urlEncodedData, { headers });
     }
 
-    getTransaksiByNota(no_nota: string):Observable<any>{
+    getTransaksiByNota(no_nota: string): Observable<any> {
         const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
         const body = new URLSearchParams();
         body.set('no_nota', no_nota);
@@ -329,8 +332,8 @@ export class TransaksiService {
         return this.http.post("https://ubaya.fun/hybrid/160424019/simobile/get_transaksi_by_nota.php", urlEncodedData, { headers });
     }
 
-    tambahTransaksi(no_nota: string, toko_id: number, tanggal: number, customer: string, bulan: number, 
-        tahun: number, harga_total: number, jenis_transaksi: string):Observable<any>{
+    tambahTransaksi(no_nota: string, toko_id: number, tanggal: number, customer: string, bulan: number,
+        tahun: number, harga_total: number, jenis_transaksi: string): Observable<any> {
         const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
         const body = new URLSearchParams();
         body.set('no_nota', no_nota);
@@ -345,14 +348,15 @@ export class TransaksiService {
         return this.http.post("https://ubaya.fun/hybrid/160424019/simobile/tambah_transaksi.php", urlEncodedData, { headers })
     }
 
-    tambahProdukTransaksi(no_nota: string, toko_id: number, produk_id: number, quantity: number, 
-        subtotal: number):Observable<any>{
+    tambahProdukTransaksi(no_nota: string, toko_id: number, produk_id: number, quantity: number,
+        subtotal: number): Observable<any> {
         const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
         const body = new URLSearchParams();
         body.set('no_nota', no_nota);
         body.set('toko_id', toko_id.toString());
         body.set('produk_id', produk_id.toString());
         body.set('quantity', quantity.toString());
+        body.set('subtotal', subtotal.toString());
         const urlEncodedData = body.toString();
         return this.http.post("https://ubaya.fun/hybrid/160424019/simobile/tambah_produk_transaksi.php", urlEncodedData, { headers });
     }
@@ -365,7 +369,7 @@ export class TransaksiService {
         return this.listBulan[bulan - 1];
     }
 
-    hitungJumlahTransaksiHariIni(toko_id:number): Observable<any> {
+    hitungJumlahTransaksiHariIni(toko_id: number): Observable<any> {
         const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
         const body = new URLSearchParams();
         body.set('toko_id', toko_id.toString());
@@ -381,8 +385,8 @@ export class TransaksiService {
         return this.http.post("https://ubaya.fun/hybrid/160424019/simobile/tambah_total_terjual.php", urlEncodedData, { headers });
     }
 
-    
-    showRiwayatProduk(bulan: number=0, tahun: number=0, toko_id:number=0): Observable<any> {
+
+    showRiwayatProduk(bulan: number = 0, tahun: number = 0, toko_id: number = 0): Observable<any> {
         const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
         const body = new URLSearchParams();
         body.set('toko_id', toko_id.toString());

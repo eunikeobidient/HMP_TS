@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { Produk_Temp } from './produk.service';
 
 export interface ItemKeranjang {
@@ -18,6 +18,15 @@ export interface ItemKeranjang {
 export class KeranjangService {
     listKeranjang: ItemKeranjang[] = [];
 
+    constructor() {
+        const dataString = localStorage.getItem("app_keranjang");
+        this.listKeranjang = dataString ? JSON.parse(dataString) : [];
+    }
+
+    simpanKeranjang() {
+        localStorage.setItem("app_keranjang", JSON.stringify(this.listKeranjang));
+    }
+
     cekItemDiKeranjang(produkId: number): number {
         for (let i = 0; i < this.listKeranjang.length; i++) {
             if (this.listKeranjang[i].produkId === produkId) {
@@ -28,17 +37,18 @@ export class KeranjangService {
     }
 
     tambahItem(produk: Produk_Temp) {
-        if (produk.stock > 0) {
+        if (produk.stok > 0) {
             const newKeranjang: ItemKeranjang = {
                 produkId: produk.id,
                 tokoId: produk.toko_id,
                 nama: produk.nama,
                 harga_jual: produk.harga_jual,
                 qty: 1,
-                stokMaksimal: produk.stock,
+                stokMaksimal: produk.stok,
                 url: produk.url
             }
             this.listKeranjang.push(newKeranjang);
+            this.simpanKeranjang();
         }
     }
 
@@ -46,6 +56,7 @@ export class KeranjangService {
         const indexItem = this.cekItemDiKeranjang(produkId);
         if (indexItem !== -1) {
             this.listKeranjang.splice(indexItem, 1);
+            this.simpanKeranjang();
         }
     }
 
@@ -54,6 +65,7 @@ export class KeranjangService {
         if (indexItem !== -1) {
             if (this.listKeranjang[indexItem].qty < this.listKeranjang[indexItem].stokMaksimal) {
                 this.listKeranjang[indexItem].qty++;
+                this.simpanKeranjang();
             }
         }
     }
@@ -65,11 +77,13 @@ export class KeranjangService {
             if (this.listKeranjang[indexItem].qty <= 0) {
                 this.listKeranjang.splice(indexItem, 1);
             }
+            this.simpanKeranjang();
         }
     }
 
     kosongkanKeranjang() {
         this.listKeranjang.splice(0, this.listKeranjang.length);
+        this.simpanKeranjang();
     }
 
     getQty(produkId: number): number {
@@ -79,6 +93,14 @@ export class KeranjangService {
         } else {
             return 0;
         }
+    }
+
+    // cabang asal produk yg ada di keranjang (0 jika keranjng kosong)
+    getTokoId(): number {
+        if (this.listKeranjang.length > 0) {
+            return this.listKeranjang[0].tokoId;
+        }
+        return 0;
     }
 
     hitungTotalHarga(): number {
@@ -101,4 +123,3 @@ export class KeranjangService {
         return total;
     }
 }
-

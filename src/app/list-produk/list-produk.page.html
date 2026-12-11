@@ -41,8 +41,9 @@
       <ion-col>
         <div class="filter-cabang">
           <ion-label class="filter-label">Cabang:</ion-label>
-          <ion-select [(ngModel)]="cabangTokoId" (ionChange)="muatProduk()" interface="popover">
-            <ion-select-option *ngFor="let toko of listToko" value="{{toko.id}}">{{cabangToko(toko.nama)}}</ion-select-option>
+          <ion-select [(ngModel)]="cabangTokoId" (ionChange)="gantiCabang()" interface="popover">
+            <ion-select-option *ngFor="let toko of listToko"
+              [value]="toko.id">{{cabangToko(toko.nama)}}</ion-select-option>
           </ion-select>
         </div>
       </ion-col>

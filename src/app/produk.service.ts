@@ -10,7 +10,7 @@ export interface Produk_Temp {
     kategori: string;
     harga_beli: number;
     harga_jual: number;
-    stock: number;
+    stok: number;
     url: string;
     terjual: number;
 }
