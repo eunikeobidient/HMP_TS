@@ -321,6 +321,14 @@ export class TransaksiService {
         return this.http.post("https://ubaya.fun/hybrid/160424019/simobile/riwayat_transaksi.php", urlEncodedData, { headers });
     }
 
+    getTransaksiByNota(no_nota: string):Observable<any>{
+        const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
+        const body = new URLSearchParams();
+        body.set('no_nota', no_nota);
+        const urlEncodedData = body.toString();
+        return this.http.post("https://ubaya.fun/hybrid/160424019/simobile/get_transaksi_by_nota.php", urlEncodedData, { headers });
+    }
+
     tambahTransaksi(no_nota: string, toko_id: number, tanggal: number, customer: string, bulan: number, 
         tahun: number, harga_total: number, jenis_transaksi: string):Observable<any>{
         const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });

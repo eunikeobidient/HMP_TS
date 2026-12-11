@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { TransaksiService } from '../transaksi.service';
 import { ProdukService } from '../produk.service';
@@ -11,34 +11,23 @@ import { ProdukService } from '../produk.service';
 })
 export class DetailTransaksiPage {
 
-  index = 0;
-  constructor(private route: ActivatedRoute, private transaksiService: TransaksiService, private produkService: ProdukService) { }
-  riwayatTransaksi: any[] = [];
-  listProduk: any[] = [];
-  cabangTokoId:number = 1;
+  no_nota = "";
+  constructor(private route: ActivatedRoute, private transaksiService: TransaksiService, 
+    private produkService: ProdukService, private cdr: ChangeDetectorRef) { }
+  riwayatTransaksi: any = {};
   
   ngOnInit() {
-    this.route.params.subscribe(params => { this.index = Number(params['id']) || 0; })
-    this.transaksiService.riwayatTransaksi(this.cabangTokoId).subscribe(
-      (data)=>{ this.riwayatTransaksi = data; }
-    )
-    this.produkService.produkList(this.cabangTokoId).subscribe(
-      (data)=>{ this.listProduk=data; }
+    this.route.params.subscribe(params => { this.no_nota = params['noNota'] || ""; })
+    this.transaksiService.getTransaksiByNota(this.no_nota).subscribe(
+      (data)=>{ 
+        this.riwayatTransaksi = data; 
+        this.cdr.markForCheck();
+      }
     )
   }
 
   showBulan(bulan: number): string {
     return this.transaksiService.showBulan(bulan);
-  }
-
-  findGambarProduk(produk: string): string {
-    let url = "";
-    for (let i = 0; i < this.listProduk.length; i++) {
-      if(this.listProduk[i].nama == produk){
-        url = this.listProduk[i].url;
-      }
-    }
-    return url;
   }
 }
 

@@ -16,23 +16,23 @@
   <ion-card id="card-header">
     <ion-card-header>
       <ion-card-title>
-        <ion-label id="nota">{{riwayatTransaksi[index].no_nota}}</ion-label>
+        <ion-label id="nota">{{riwayatTransaksi.no_nota}}</ion-label>
       </ion-card-title>
     </ion-card-header>
     <ion-card-content>
-      <ion-card-subtitle>{{riwayatTransaksi[index].customer}}</ion-card-subtitle>
-      <ion-card-subtitle>{{riwayatTransaksi[index].tanggal}} {{showBulan(riwayatTransaksi[index].bulan)}}
-        {{riwayatTransaksi[index].tahun}}</ion-card-subtitle>
-      <ion-card-subtitle>Jenis Transaksi: {{riwayatTransaksi[index].jenis_transaksi}}</ion-card-subtitle>
+      <ion-card-subtitle>{{riwayatTransaksi.customer}}</ion-card-subtitle>
+      <ion-card-subtitle>{{riwayatTransaksi.tanggal}} {{showBulan(riwayatTransaksi.bulan)}}
+        {{riwayatTransaksi.tahun}}</ion-card-subtitle>
+      <ion-card-subtitle>Jenis Transaksi: {{riwayatTransaksi.jenis_transaksi}}</ion-card-subtitle>
     </ion-card-content>
   </ion-card>
   <ion-card>
-    <ion-card-content *ngFor="let produk of riwayatTransaksi[index].list_produk">
+    <ion-card-content *ngFor="let produk of riwayatTransaksi.list_produk">
       <ion-grid>
         <ion-row class="ion-align-items-center">
-          <ion-col size="auto" class="img-col"><ion-img class="produk-img" [src]="findGambarProduk(produk.nama_produk)"></ion-img></ion-col>
+          <ion-col size="auto" class="img-col"><ion-img class="produk-img" [src]="produk.url"></ion-img></ion-col>
           <ion-col>
-            <ion-card-subtitle id="nama-produk">{{produk.nama_produk}}</ion-card-subtitle>
+            <ion-card-subtitle id="nama-produk">{{produk.nama}}</ion-card-subtitle>
             <ion-card-subtitle>
               <ion-grid>
                 <ion-row >
@@ -48,7 +48,7 @@
   </ion-card>
   <ion-card>
     <ion-card-header>
-      <ion-card-title id="total">Total: Rp {{riwayatTransaksi[index].harga_total}}</ion-card-title>
+      <ion-card-title id="total">Total: Rp {{riwayatTransaksi.harga_total}}</ion-card-title>
     </ion-card-header>
   </ion-card>
   <ion-button routerLink="/transaksi" id="btnTransaksi" color="primary" expand="block">

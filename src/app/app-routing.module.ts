@@ -19,7 +19,7 @@ const routes: Routes = [
     canActivate: [AuthGuard]
   },
   {
-    path: 'detail-transaksi/:id',
+    path: 'detail-transaksi/:noNota',
     loadChildren: () => import('./detail-transaksi/detail-transaksi.module').then( m => m.DetailTransaksiPageModule),
     canActivate: [AuthGuard]
   },
