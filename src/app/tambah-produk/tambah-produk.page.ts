@@ -106,6 +106,7 @@ export class TambahProdukPage implements OnInit {
   }
 
   clearPages() {
+    this.isSubmitted = false;
     this.produkBaru = {
       nama: '',
       kategori: 'Sembako',

@@ -17,7 +17,7 @@ export class TransaksiPage {
   riwayatProduk: any[] = [];
   daftarProdukPerBulan: any[] = [];
   daftarTahun: number[] = [];
-  cabangTokoId: number = 0;
+  cabangTokoId: any = "0";
   listToko: any[] = [];
 
   constructor(
@@ -30,13 +30,12 @@ export class TransaksiPage {
     for (let i = 0; i < 10; i++) {
       this.daftarTahun.push(2020 + i);
     }
-    this.ambilSemuaTransaksi();
-    this.filterRiwayatProduk();
-    this.muatToko();
   }
 
   ionViewWillEnter() {
-    this.cdr.detectChanges();
+    this.ambilSemuaTransaksi();
+    this.filterRiwayatProduk();
+    this.muatToko();
   }
 
   get listBulan(): any[] {
@@ -64,6 +63,7 @@ export class TransaksiPage {
       }
     )
   }
+
   filterRiwayatProduk() {
     this.transaksiService.showRiwayatProduk(this.filterBulan, this.filterTahun, this.cabangTokoId).subscribe(
       (data) => {
@@ -120,6 +120,8 @@ export class TransaksiPage {
   hapusFilterBulanTahun() {
     this.filterBulan = 0;
     this.filterTahun = 0;
+    this.cabangTokoId = "0";
     this.filterRiwayatProduk();
+    this.ambilSemuaTransaksi();
   }
 }

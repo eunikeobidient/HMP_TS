@@ -25,27 +25,56 @@ export class HomePage {
 
   ngOnInit() {
     this.produkService.produkList(this.cabangTokoId).subscribe(
-      (data)=>{ this.listProduk=data; }
+      (data) => {
+        if (data.result === "error") {
+          this.listProduk = [];
+        } else {
+          this.listProduk = data;
+        }
+        this.jumlahProduk = this.listProduk.length;
+        this.produkTerlaris = this.hitungProdukTerlaris();
+        this.cdr.markForCheck();
+      }
     )
-    this.transaksiService.riwayatTransaksi(this.cabangTokoId).subscribe(
-      (data)=>{ this.riwayatTransaksi = data; }
+    this.transaksiService.riwayatTransaksi(0).subscribe(
+      (data) => {
+        if (data.result === "error") {
+          this.riwayatTransaksi = [];
+        } else {
+          this.riwayatTransaksi = data;
+        }
+        this.totalTransaksiHariIni = this.hitungTotalTransaksiHariIni();
+        this.produkTerlaris = this.hitungProdukTerlaris();
+        this.cdr.markForCheck();
+      }
     )
-    this.jumlahProduk = this.listProduk.length;
-    this.totalTransaksiHariIni = this.hitungTotalTransaksiHariIni();
-    this.produkTerlaris = this.hitungProdukTerlaris();
   }
 
   ionViewWillEnter() {
     this.produkService.produkList(this.cabangTokoId).subscribe(
-      (data)=>{ this.listProduk=data; }
+      (data) => {
+        if (data.result === "error") {
+          this.listProduk = [];
+        } else {
+          this.listProduk = data;
+        }
+        this.jumlahProduk = this.listProduk.length;
+        this.produkTerlaris = this.hitungProdukTerlaris();
+        this.cdr.markForCheck();
+      }
     )
-    this.transaksiService.riwayatTransaksi(this.cabangTokoId).subscribe(
-      (data)=>{ this.riwayatTransaksi = data; }
+    this.transaksiService.riwayatTransaksi(0).subscribe(
+      (data) => {
+        if (data.result === "error") {
+          this.riwayatTransaksi = [];
+        } else {
+          this.riwayatTransaksi = data;
+        }
+        this.totalTransaksiHariIni = this.hitungTotalTransaksiHariIni();
+        this.produkTerlaris = this.hitungProdukTerlaris();
+        this.cdr.markForCheck();
+      }
     )
-    this.jumlahProduk = this.listProduk.length;
-    this.totalTransaksiHariIni = this.hitungTotalTransaksiHariIni();
-    this.produkTerlaris = this.hitungProdukTerlaris();
-    this.cdr.detectChanges();
   }
 
   hitungTotalTransaksiHariIni(): number {
@@ -74,10 +103,10 @@ export class HomePage {
     for (let transaksi of this.riwayatTransaksi) {
       if (transaksi.tanggal === tglHariIni && transaksi.bulan === blnHariIni && transaksi.tahun === thnHariIni) {
         for (let item of transaksi.list_produk) {
-          if (rekapTerjual[item.nama_produk]) {
-            rekapTerjual[item.nama_produk] += item.quantity;
+          if (rekapTerjual[item.nama]) {
+            rekapTerjual[item.nama] += item.quantity;
           } else {
-            rekapTerjual[item.nama_produk] = item.quantity;
+            rekapTerjual[item.nama] = item.quantity;
           }
         }
       }
