@@ -83,3 +83,17 @@ h1 {
   padding: 0px;
   margin: 0px;
 }
+
+.filter-kategori, .filter-cabang {
+    display: flex;
+    align-items: center;
+    margin-left: 15px;
+    margin-right: 15px;
+    margin-bottom: 15px;
+}
+
+.filter-label {
+    font-weight: 600;
+    margin-right: 10px;
+    color: var(--ion-text-color);
+}

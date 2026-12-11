@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { ChangeDetectorRef } from '@angular/core';
 import { RiwayatProduk, TransaksiService } from '../transaksi.service';
+import { ProdukService } from '../produk.service';
 
 @Component({
   selector: 'app-transaksi',
@@ -13,12 +14,26 @@ export class TransaksiPage {
   filterBulan: number = 0;
   filterTahun: number = 0;
   riwayatTransaksi: any[] = [];
-  cabangTokoId: number = 1;
+  riwayatProduk: any[] = [];
+  daftarProdukPerBulan: any[] = [];
+  daftarTahun: number[] = [];       
+  cabangTokoId: number = 0;
+  listToko: any[] = [];
 
   constructor(
     private transaksiService: TransaksiService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private produkService: ProdukService
   ) { }
+
+  ngOnInit() {
+    for (let i = 0; i < 10; i++) {
+      this.daftarTahun.push(2020 + i);
+    }
+    this.ambilSemuaTransaksi();
+    this.filterRiwayatProduk();
+    this.muatToko();
+  }
 
   ionViewWillEnter() {
     this.cdr.detectChanges();
@@ -28,12 +43,64 @@ export class TransaksiPage {
     return this.transaksiService.listBulan;
   }
 
-  ambilSemuaTransaksi(): any[] {
-    this.transaksiService.riwayatTransaksi(this.cabangTokoId).subscribe(
-      (data)=>{ this.riwayatTransaksi = data; }
+  muatToko() {
+    this.produkService.tokoList().subscribe(
+      (data) => {
+        this.listToko = data;
+        this.cdr.markForCheck();
+      }
     )
-    return this.riwayatTransaksi;
   }
+
+  cabangToko(nama_toko: string) {
+    return nama_toko.trim().split(' ').pop();
+  }
+
+  ambilSemuaTransaksi() {
+    this.transaksiService.riwayatTransaksi(this.cabangTokoId).subscribe(
+      (data) => {
+        this.riwayatTransaksi = data;
+        this.cdr.markForCheck();
+      }
+    )
+  }
+  filterRiwayatProduk() {
+    this.transaksiService.showRiwayatProduk(this.filterBulan, this.filterTahun, this.cabangTokoId).subscribe(
+      (data) => {
+        if (data.result === "success") {
+          this.riwayatProduk = data.data;
+        } else {
+          this.riwayatProduk = [];
+        }
+        this.kelompokkanProduk();
+        this.cdr.markForCheck();
+      }
+    );
+  }
+
+  kelompokkanProduk() {
+    this.daftarProdukPerBulan = [];
+    let lastBulan = 0;
+    let lastTahun = 0;
+
+    for (let produk of this.riwayatProduk) {
+      // Kalau bulan atau tahunnya beda, buat kelompok baru
+      if (lastBulan != produk.bulan || lastTahun != produk.tahun) {
+        lastBulan = produk.bulan;
+        lastTahun = produk.tahun;
+
+        this.daftarProdukPerBulan.push({
+          bulan: lastBulan,
+          tahun: lastTahun,
+          produkList: []
+        });
+      }
+
+      // Masukkan produk ke kelompok paling terakhir yang baru dibuat
+      let indeksTerakhir = this.daftarProdukPerBulan.length - 1;
+      this.daftarProdukPerBulan[indeksTerakhir].produkList.push(produk);
+    }
+  } 
 
   showHeaderBulanTahun(bulan: number, tahun: number): string {
     return this.showBulan(bulan) + " " + tahun;
@@ -44,47 +111,15 @@ export class TransaksiPage {
   }
 
   isNewMonthYear(index: number): boolean {
-    const riwayat = this.ambilSemuaTransaksi();
     if (index === 0) return true;
-
-    const prev = riwayat[index - 1];
-    const curr = riwayat[index];
+    const prev = this.riwayatTransaksi[index - 1];
+    const curr = this.riwayatTransaksi[index];
     return prev.bulan !== curr.bulan || prev.tahun !== curr.tahun;
-  }
-
-  listBulanTahun(): any[] {
-    const result: any[] = [];
-    let lastBulan = 0;
-    let lastTahun = 0;
-
-    for (let produk of this.filterRiwayatProduk(this.filterBulan, this.filterTahun)) {
-      if (this.filterBulan != 0 && this.filterBulan != produk.bulan) continue;
-      if (this.filterTahun != 0 && this.filterTahun != produk.tahun) continue;
-
-      if (lastBulan != produk.bulan || lastTahun != produk.tahun) {
-        lastBulan = produk.bulan;
-        lastTahun = produk.tahun;
-        result.push({ bulan: lastBulan, tahun: lastTahun });
-      }
-    }
-    return result;
-  }
-
-  filterRiwayatProduk(bulan: number = 0, tahun: number = 0): RiwayatProduk[] {
-    return []
-    //return this.transaksiService.showRiwayatProduk(bulan, tahun);
   }
 
   hapusFilterBulanTahun() {
     this.filterBulan = 0;
     this.filterTahun = 0;
-  }
-
-  listTahun(): any[] {
-    let listTahun: any[] = [];
-    for (let i = 0; i < 10; i++) {
-      listTahun.push(2020 + i);
-    }
-    return listTahun;
+    this.filterRiwayatProduk();
   }
 }

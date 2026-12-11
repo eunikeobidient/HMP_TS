@@ -373,44 +373,15 @@ export class TransaksiService {
         return this.http.post("https://ubaya.fun/hybrid/160424019/simobile/tambah_total_terjual.php", urlEncodedData, { headers });
     }
 
-    /*
-    showRiwayatProduk(bulan: number, tahun: number): RiwayatProduk[] {
-
-        
-        let riwayatProduk: RiwayatProduk[] = [];
-        for (let transaksi of this.riwayatTransaksi) {
-            if (bulan != 0 && (transaksi.bulan != bulan || transaksi.tahun != tahun)) {
-                continue;
-            }
-            for (let produkBeli of transaksi.list_produk) {
-                let isInRiwayatProduk = false;
-
-                for (let item of riwayatProduk) {
-                    if (item.nama_produk === produkBeli.nama_produk &&
-                        item.bulan === transaksi.bulan &&
-                        item.tahun === transaksi.tahun) {
-                        item.jumlah_terjual += produkBeli.quantity;
-                        isInRiwayatProduk = true;
-                        break;
-                    }
-                }
-
-                if (!isInRiwayatProduk) {
-                    let newRiwayatProduk: RiwayatProduk = {
-                        id: riwayatProduk.length + 1,
-                        nama_produk: produkBeli.nama_produk,
-                        jumlah_terjual: produkBeli.quantity,
-                        bulan: transaksi.bulan,
-                        tahun: transaksi.tahun,
-                        url: this.produkService.findProdukUrl(produkBeli.nama_produk)
-                    }
-                    riwayatProduk.push(newRiwayatProduk);
-                    isInRiwayatProduk = true;
-                }
-            }
-        }
-
-        return riwayatProduk;
-    }*/
+    
+    showRiwayatProduk(bulan: number=0, tahun: number=0, toko_id:number=0): Observable<any> {
+        const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
+        const body = new URLSearchParams();
+        body.set('toko_id', toko_id.toString());
+        body.set('bulan', bulan.toString());
+        body.set('tahun', tahun.toString());
+        const urlEncodedData = body.toString();
+        return this.http.post("https://ubaya.fun/hybrid/160424019/simobile/show_riwayat_produk.php", urlEncodedData, { headers });
+    }
 }
 

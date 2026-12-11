@@ -17,16 +17,23 @@
 
     <ion-segment [(ngModel)]="jenisTampilan" color="primary">
       <ion-segment-button value="semua">
-        <ion-label>SEMUA TRANSAKSI</ion-label>
+        <ion-label>Transaksi</ion-label>
       </ion-segment-button>
       <ion-segment-button value="produk">
         <ion-label>Produk</ion-label>
       </ion-segment-button>
     </ion-segment>
   </div>
-
   <div *ngIf="jenisTampilan === 'semua'" class="tampilan">
-    <div *ngFor="let transaksi of ambilSemuaTransaksi(); let i=index">
+    <div class="filter-cabang">
+      <ion-label class="filter-label">Cabang:</ion-label>
+      <ion-select [(ngModel)]="cabangTokoId" (ionChange)="ambilSemuaTransaksi()" interface="popover">
+        <ion-select-option value="0">Semua</ion-select-option>
+        <ion-select-option *ngFor="let toko of listToko"
+          value="{{toko.id}}">{{cabangToko(toko.nama)}}</ion-select-option>
+      </ion-select>
+    </div>
+    <div *ngFor="let transaksi of riwayatTransaksi; let i=index">
       <ion-row *ngIf="isNewMonthYear(i)">
         <ion-item class="month-year-header" lines="none">
           <ion-label>{{showHeaderBulanTahun(transaksi.bulan, transaksi.tahun)}}</ion-label>
@@ -39,7 +46,8 @@
           <p class="year">{{transaksi.tahun}}</p>
         </ion-card-subtitle>
         <ion-card-subtitle class="transaction-info">
-          <p class="receipt-number" style="color: var(--ion-color-primary); font-weight: bold;">{{transaksi.no_nota}}</p>
+          <p class="receipt-number" style="color: var(--ion-color-primary); font-weight: bold;">{{transaksi.no_nota}}
+          </p>
           <p>{{transaksi.customer}}</p>
           <P>Rp{{transaksi.harga_total}}</P>
         </ion-card-subtitle>
@@ -54,14 +62,26 @@
     <ion-grid id="grid-select">
       <ion-row>
         <ion-col style="margin-right:10px">
-          <ion-select label="Bulan" labelPlacement="stacked" placeholder="Pilih Bulan" [(ngModel)]="filterBulan">
+          <ion-select label="Bulan" labelPlacement="stacked" placeholder="Pilih Bulan" [(ngModel)]="filterBulan"
+            interface="popover" (ionChange)="filterRiwayatProduk()">
             <ion-select-option *ngFor="let bulan of listBulan; let i = index;"
               [value]="i+1">{{bulan}}</ion-select-option>
           </ion-select>
         </ion-col>
         <ion-col style="margin-left:10px">
-          <ion-select label="Tahun" labelPlacement="stacked" placeholder="Pilih Tahun" [(ngModel)]="filterTahun">
-            <ion-select-option *ngFor="let tahun of listTahun()" [value]="tahun">{{tahun}}</ion-select-option>
+          <ion-select label="Tahun" labelPlacement="stacked" placeholder="Pilih Tahun" [(ngModel)]="filterTahun"
+            interface="popover" (ionChange)="filterRiwayatProduk()">
+            <ion-select-option *ngFor="let tahun of daftarTahun" [value]="tahun">{{tahun}}</ion-select-option>
+          </ion-select>
+        </ion-col>
+      </ion-row>
+      <ion-row>
+        <ion-col>
+          <ion-select label="Cabang" labelPlacement="stacked" placeholder="Pilih Cabang"
+          [(ngModel)]="cabangTokoId" (ionChange)="filterRiwayatProduk()" interface="popover">
+            <ion-select-option value="0">Semua</ion-select-option>
+            <ion-select-option *ngFor="let toko of listToko"
+              value="{{toko.id}}">{{cabangToko(toko.nama)}}</ion-select-option>
           </ion-select>
         </ion-col>
       </ion-row>
@@ -71,24 +91,23 @@
         </ion-button>
       </ion-row>
     </ion-grid>
-    <ion-grid *ngFor="let bulanTahun of listBulanTahun()" style="margin-bottom: 20px;">
+    <ion-grid *ngFor="let bulanTahun of daftarProdukPerBulan" style="margin-bottom: 20px;">
       <ion-row>
-        <ion-item class="month-year-header" lines="none"
-          *ngIf="filterRiwayatProduk(bulanTahun.bulan, bulanTahun.tahun).length > 0">
+        <ion-item class="month-year-header" lines="none" *ngIf="riwayatProduk.length > 0">
           <ion-label>{{showHeaderBulanTahun(bulanTahun.bulan, bulanTahun.tahun)}}</ion-label>
         </ion-item>
       </ion-row>
       <ion-row>
-        <ion-col *ngFor="let produk of filterRiwayatProduk(bulanTahun.bulan, bulanTahun.tahun)" class="product-col">
+        <ion-col *ngFor="let produk of bulanTahun.produkList" class="product-col">
           <ion-card class="product-card">
             <ion-card-header>
               <ion-card-title>
-                <h4 class="product-name">{{produk.nama_produk}}</h4>
+                <h4 class="product-name">{{produk.nama}}</h4>
               </ion-card-title>
             </ion-card-header>
             <ion-card-content class="product-content">
               <ion-img class="product-img" [src]="produk.url"></ion-img>
-              <ion-card-subtitle>Jumlah Terjual: {{produk.jumlah_terjual}}</ion-card-subtitle>
+              <ion-card-subtitle>Jumlah Terjual: {{produk.quantity}}</ion-card-subtitle>
               <ion-card-subtitle>{{showBulan(produk.bulan)}}</ion-card-subtitle>
               <ion-card-subtitle>{{produk.tahun}}</ion-card-subtitle>
             </ion-card-content>
