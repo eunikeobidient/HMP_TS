@@ -18,6 +18,7 @@ export class KeranjangPage {
   customerName = "";
   keranjangKosong: boolean = false;
   namaKosong: boolean = false;
+  sedangProses: boolean = false;
   public alertButtons = ['OK'];
 
   currentDate = new Date();
@@ -71,6 +72,8 @@ export class KeranjangPage {
       return;
     }
 
+    this.sedangProses = true;
+
     const now = new Date();
     const tanggal = now.getDate();
     const bulan = now.getMonth() + 1;
@@ -80,6 +83,7 @@ export class KeranjangPage {
       (data: any) => {
         if (data.result === 'error') {
           alert(data.message);
+          this.sedangProses = false;
           this.cdr.markForCheck();
           return;
         }
@@ -89,6 +93,7 @@ export class KeranjangPage {
         const cabangToko = String(this.cabangTokoId);
         const dd = String(tanggal).padStart(2, '0');
         const mm = String(bulan).padStart(2, '0');
+
         const nota = "TMJ" + cabangToko + dd + mm + tahun + noTransaksi;
 
         this.simpanTransaksi(nota, tanggal, bulan, tahun);
@@ -107,6 +112,7 @@ export class KeranjangPage {
         }
         else {
           alert(response.message);
+          this.sedangProses = false;
           this.cdr.markForCheck();
         }
       }
@@ -153,6 +159,7 @@ export class KeranjangPage {
     }
     this.keranjang.kosongkanKeranjang();
     this.hapusCustomerName();
+    this.sedangProses = false;
     this.cdr.markForCheck();
     this.router.navigate(['/detail-transaksi', nota]);
   }
