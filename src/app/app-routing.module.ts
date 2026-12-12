@@ -70,7 +70,11 @@ const routes: Routes = [
   {
     path: 'splash-screen',
     loadChildren: () => import('./splash-screen/splash-screen.module').then( m => m.SplashScreenPageModule)
+  },  {
+    path: 'peta-cabang',
+    loadChildren: () => import('./peta-cabang/peta-cabang.module').then( m => m.PetaCabangPageModule)
   },
+
 
 
 ];
