@@ -15,13 +15,17 @@ export class ListProdukPage implements DoCheck {
   kategoriAktif: string = 'Semua';
   listProduk: any[] = [];
   produkTampil: any[] = [];
-  listToko:any[] = [];
+  listToko: any[] = [];
   cabangTokoId: number = 1;
 
-  constructor(private produkService: ProdukService, private keranjangService: KeranjangService, 
-    private animationCtrl: AnimationController, private cdr:ChangeDetectorRef) { }
+  constructor(private produkService: ProdukService, private keranjangService: KeranjangService,
+    private animationCtrl: AnimationController, private cdr: ChangeDetectorRef) { }
 
   ngOnInit() {
+    // Jika keranjang tersimpan (Local Storage) berisi produk, buka cabang asal keranjang tersebut
+    if (this.keranjangService.hitungTotalJenisItem() > 0) {
+      this.cabangTokoId = this.keranjangService.getTokoId();
+    }
     this.muatProduk();
   }
 
@@ -54,23 +58,41 @@ export class ListProdukPage implements DoCheck {
     this.muatToko();
   }
 
-  muatToko(){
+  muatToko() {
     this.produkService.tokoList().subscribe(
       (data) => {
-        this.listToko = data;
+        if (data.result === 'error') {
+          this.listToko = [];
+        } else {
+          this.listToko = data;
+        }
         this.cdr.markForCheck();
       }
     )
   }
 
-  cabangToko(nama_toko: string){
+  cabangToko(nama_toko: string) {
     return nama_toko.trim().split(' ').pop();
+  }
+
+  // Dipanggil saat cabang diganti. 1 keranjang cm boleh berisi produk dari 1 cabang tsb
+  gantiCabang() {
+    if (this.keranjangService.hitungTotalJenisItem() > 0 &&
+      this.keranjangService.getTokoId() != Number(this.cabangTokoId)) {
+      this.keranjangService.kosongkanKeranjang();
+      alert("Cabang diganti. Keranjang dikosongkan karena berisi produk dari cabang lain.");
+    }
+    this.muatProduk();
   }
 
   muatProduk() {
     this.produkService.produkList(this.cabangTokoId).subscribe(
       (data) => {
-        this.listProduk = data;
+        if (data.result === 'error') {
+          this.listProduk = [];
+        } else {
+          this.listProduk = data;
+        }
         const keyword = this.kataKunciPencarian.trim();
         this.filterProduk(keyword, this.kategoriAktif);
         this.cdr.markForCheck();
@@ -130,4 +152,3 @@ export class ListProdukPage implements DoCheck {
     return this.keranjangService.hitungTotalJenisItem();
   }
 }
-
