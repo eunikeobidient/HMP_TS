@@ -79,4 +79,10 @@ export class PetaCabangPage {
       this.listMarker.push(marker);
     }
   }
+
+  lihatCabang(index: number) {
+    const toko = this.listToko[index];
+    this.map.flyTo([toko.latitude, toko.longitude], 15);
+    this.listMarker[index].openPopup();
+  }
 }

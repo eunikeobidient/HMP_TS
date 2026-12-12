@@ -21,7 +21,7 @@
       <ion-label>Daftar Cabang</ion-label>
     </ion-list-header>
 
-    <ion-item button *ngFor="let toko of listToko; let i = index">
+    <ion-item button *ngFor="let toko of listToko; let i = index" (click)="lihatCabang(i)">
       <ion-icon name="location-outline" slot="start" color="primary"></ion-icon>
       <ion-label class="ion-text-wrap">
         <h2>{{ toko.nama }}</h2>
