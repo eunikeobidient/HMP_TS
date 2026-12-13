@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { ChangeDetectorRef } from '@angular/core';
-import { RiwayatProduk, TransaksiService } from '../transaksi.service';
+import { RiwayatProduk, RiwayatTransaksi, TransaksiService } from '../transaksi.service';
 import { ProdukService } from '../produk.service';
 
 @Component({
@@ -13,8 +13,8 @@ export class TransaksiPage {
   jenisTampilan: string = "semua";
   filterBulan: number = 0;
   filterTahun: number = 0;
-  riwayatTransaksi: any[] = [];
-  riwayatProduk: any[] = [];
+  riwayatTransaksi: RiwayatTransaksi[] = [];
+  riwayatProduk: RiwayatProduk[] = [];
   daftarProdukPerBulan: any[] = [];
   daftarTahun: number[] = [];
   cabangTokoId: any = "0";

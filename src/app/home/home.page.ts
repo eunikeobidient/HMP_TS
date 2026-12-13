@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { ChangeDetectorRef } from '@angular/core';
-import { ProdukService } from '../produk.service';
-import { TransaksiService } from '../transaksi.service';
+import { ProdukService, Produk_Temp } from '../produk.service';
+import { TransaksiService, RiwayatTransaksi } from '../transaksi.service';
 
 @Component({
   selector: 'app-home',
@@ -11,9 +11,9 @@ import { TransaksiService } from '../transaksi.service';
 })
 export class HomePage {
   cabangTokoId: number = 1;
-  listProduk: any[] = [];
+  listProduk: Produk_Temp[] = [];
   jumlahProduk: number = 0;
-  riwayatTransaksi: any[] = [];
+  riwayatTransaksi: RiwayatTransaksi[] = [];
   totalTransaksiHariIni: number = 0;
   produkTerlaris: any = null;
   sedangMemuat: boolean = false;
