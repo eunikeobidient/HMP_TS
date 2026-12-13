@@ -97,6 +97,9 @@ export class KeranjangPage {
         const nota = "TMJ" + cabangToko + dd + mm + tahun + noTransaksi;
 
         this.simpanTransaksi(nota, tanggal, bulan, tahun);
+      },
+      (error) => {
+        this.gagalTerhubung();
       }
     );
   }
@@ -115,6 +118,9 @@ export class KeranjangPage {
           this.sedangProses = false;
           this.cdr.markForCheck();
         }
+      },
+      (error) => {
+        this.gagalTerhubung();
       }
     )
   }
@@ -122,7 +128,6 @@ export class KeranjangPage {
   simpanDetailTransaksi(nota: string) {
     const jumlahItem = this.keranjang.listKeranjang.length;
     let jumlahSelesai = 0;
-    let pesanGagal = "";
 
     for (let item of this.keranjang.listKeranjang) {
       this.produkService.kurangiStok(item.produkId, item.tokoId, item.qty).subscribe(
@@ -131,37 +136,49 @@ export class KeranjangPage {
             this.transaksiService.tambahProdukTransaksi(nota, item.tokoId, item.produkId,
               item.qty, item.harga_jual * item.qty).subscribe(
                 (response2: any) => {
-                  if (response2.result !== 'success') {
-                    pesanGagal += item.nama + ": " + response2.message + "\n";
+                  if (response2.result === 'success') {
+                    jumlahSelesai++;
+                    if (jumlahSelesai === jumlahItem) {
+                      this.selesaiTransaksi(nota);
+                    }
                   }
-                  jumlahSelesai++;
-                  if (jumlahSelesai === jumlahItem) {
-                    this.selesaiTransaksi(nota, pesanGagal);
+                  else {
+                    alert(response2.message);
+                    this.sedangProses = false;
+                    this.cdr.markForCheck();
                   }
+                },
+                (error) => {
+                  this.gagalTerhubung();
                 }
               )
           }
           else {
-            pesanGagal += item.nama + ": " + response.message + "\n";
-            jumlahSelesai++;
-            if (jumlahSelesai === jumlahItem) {
-              this.selesaiTransaksi(nota, pesanGagal);
-            }
+            alert(response.message);
+            this.sedangProses = false;
+            this.cdr.markForCheck();
           }
+        },
+        (error) => {
+          this.gagalTerhubung();
         }
       )
     }
   }
 
-  selesaiTransaksi(nota: string, pesanGagal: string) {
-    if (pesanGagal !== "") {
-      alert("Sebagian produk gagal diproses:\n" + pesanGagal);
-    }
+  selesaiTransaksi(nota: string) {
     this.keranjang.kosongkanKeranjang();
     this.hapusCustomerName();
     this.sedangProses = false;
     this.cdr.markForCheck();
     this.router.navigate(['/detail-transaksi', nota]);
+  }
+
+  // Jika saat pemanggilan API gagal karena tidak ada koneksi
+  gagalTerhubung() {
+    this.sedangProses = false;
+    alert("Gagal terhubung ke server. Periksa koneksi internet Anda.");
+    this.cdr.markForCheck();
   }
 
   hapusCustomerName() {

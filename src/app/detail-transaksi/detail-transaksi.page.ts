@@ -12,15 +12,29 @@ import { ProdukService } from '../produk.service';
 export class DetailTransaksiPage {
 
   no_nota = "";
-  constructor(private route: ActivatedRoute, private transaksiService: TransaksiService, 
+  constructor(private route: ActivatedRoute, private transaksiService: TransaksiService,
     private produkService: ProdukService, private cdr: ChangeDetectorRef) { }
   riwayatTransaksi: any = {};
-  
+  sedangMemuat: boolean = false;
+  pesanError: string = "";
+
   ngOnInit() {
     this.route.params.subscribe(params => { this.no_nota = params['noNota'] || ""; })
+    this.sedangMemuat = true;
+    this.pesanError = "";
     this.transaksiService.getTransaksiByNota(this.no_nota).subscribe(
-      (data)=>{ 
-        this.riwayatTransaksi = data; 
+      (data) => {
+        this.sedangMemuat = false;
+        if (data.result === 'error') {
+          this.pesanError = data.message;
+        } else {
+          this.riwayatTransaksi = data;
+        }
+        this.cdr.markForCheck();
+      },
+      (error) => {
+        this.sedangMemuat = false;
+        this.pesanError = "Gagal memuat detail transaksi. Periksa koneksi internet Anda.";
         this.cdr.markForCheck();
       }
     )
@@ -30,4 +44,3 @@ export class DetailTransaksiPage {
     return this.transaksiService.showBulan(bulan);
   }
 }
-

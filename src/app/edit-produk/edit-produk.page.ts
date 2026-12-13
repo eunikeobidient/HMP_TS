@@ -105,8 +105,9 @@ export class EditProdukPage implements OnInit {
       this.sedangMenyimpan = true;
 
       if (this.imageType == 'Camera') {
-        this.produk.url = "https://ubaya.fun/hybrid/160424019/simobile/images/" + this.produk.nama + ".png"
-        this.produkService.uploadImage(this.produk.nama, this.base64).subscribe(
+        const namaFile = this.produk.nama + "_" + new Date().getTime();
+        this.produk.url = "https://ubaya.fun/hybrid/160424019/simobile/images/" + namaFile + ".png";
+        this.produkService.uploadImage(namaFile, this.base64).subscribe(
           (response: any) => {
             if (response.result === 'success') {
               alert("photo uploaded");

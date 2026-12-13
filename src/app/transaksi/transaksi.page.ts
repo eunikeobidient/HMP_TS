@@ -20,6 +20,13 @@ export class TransaksiPage {
   cabangTokoId: any = "0";
   listToko: any[] = [];
 
+  // Tab "Transaksi"
+  sedangMemuat: boolean = false;
+  pesanError: string = "";
+  // Tab "Produk"
+  sedangMemuatProduk: boolean = false;
+  pesanErrorProduk: string = "";
+
   constructor(
     private transaksiService: TransaksiService,
     private cdr: ChangeDetectorRef,
@@ -45,7 +52,16 @@ export class TransaksiPage {
   muatToko() {
     this.produkService.tokoList().subscribe(
       (data) => {
-        this.listToko = data;
+        if (data.result === 'error') {
+          this.listToko = [];
+        } else {
+          this.listToko = data;
+        }
+        this.cdr.markForCheck();
+      },
+      (error) => {
+        this.pesanError = "Gagal memuat daftar cabang. Periksa koneksi internet Anda.";
+        this.pesanErrorProduk = this.pesanError;
         this.cdr.markForCheck();
       }
     )
@@ -56,23 +72,43 @@ export class TransaksiPage {
   }
 
   ambilSemuaTransaksi() {
+    this.sedangMemuat = true;
+    this.pesanError = "";
     this.transaksiService.riwayatTransaksi(this.cabangTokoId).subscribe(
       (data) => {
-        this.riwayatTransaksi = data;
+        this.sedangMemuat = false;
+        if (data.result === 'error') {
+          this.riwayatTransaksi = [];
+        } else {
+          this.riwayatTransaksi = data;
+        }
+        this.cdr.markForCheck();
+      },
+      (error) => {
+        this.sedangMemuat = false;
+        this.pesanError = "Gagal memuat transaksi. Periksa koneksi internet Anda.";
         this.cdr.markForCheck();
       }
     )
   }
 
   filterRiwayatProduk() {
+    this.sedangMemuatProduk = true;
+    this.pesanErrorProduk = "";
     this.transaksiService.showRiwayatProduk(this.filterBulan, this.filterTahun, this.cabangTokoId).subscribe(
       (data) => {
+        this.sedangMemuatProduk = false;
         if (data.result === "success") {
           this.riwayatProduk = data.data;
         } else {
           this.riwayatProduk = [];
         }
         this.kelompokkanProduk();
+        this.cdr.markForCheck();
+      },
+      (error) => {
+        this.sedangMemuatProduk = false;
+        this.pesanErrorProduk = "Gagal memuat riwayat produk. Periksa koneksi internet Anda.";
         this.cdr.markForCheck();
       }
     );
