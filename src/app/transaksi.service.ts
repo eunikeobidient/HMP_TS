@@ -356,8 +356,8 @@ export class TransaksiService {
         body.set('toko_id', toko_id.toString());
         body.set('produk_id', produk_id.toString());
         body.set('quantity', quantity.toString());
-        const urlEncodedData = body.toString();
         body.set('subtotal', subtotal.toString());
+        const urlEncodedData = body.toString();
         return this.http.post("https://ubaya.fun/hybrid/160424019/simobile/tambah_produk_transaksi.php", urlEncodedData, { headers });
     }
 

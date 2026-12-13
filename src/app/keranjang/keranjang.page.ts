@@ -167,6 +167,7 @@ export class KeranjangPage {
   }
 
   selesaiTransaksi(nota: string) {
+    this.transaksiService.tambahTotalTerjual(nota).subscribe();
     this.keranjang.kosongkanKeranjang();
     this.hapusCustomerName();
     this.sedangProses = false;
