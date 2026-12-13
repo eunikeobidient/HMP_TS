@@ -2,6 +2,8 @@ import { Component, OnInit, DoCheck, ChangeDetectorRef } from '@angular/core';
 import { ProdukService, Produk_Temp } from '../produk.service';
 import { KeranjangService } from '../keranjang.service';
 import { AnimationController } from '@ionic/angular';
+import { Dexieservice } from '../dexieservice';
+import { interval, Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-list-produk',
@@ -19,16 +21,17 @@ export class ListProdukPage implements DoCheck {
   cabangTokoId: number = 1;
   sedangMemuat: boolean = false;
   pesanError: string = "";
+  sedangOffline: boolean = false;
+  timerSubscription: Subscription | undefined;
 
   constructor(private produkService: ProdukService, private keranjangService: KeranjangService,
-    private animationCtrl: AnimationController, private cdr: ChangeDetectorRef) { }
+    private dexie: Dexieservice, private animationCtrl: AnimationController, private cdr: ChangeDetectorRef) { }
 
   ngOnInit() {
     // Jika keranjang tersimpan (Local Storage) berisi produk, buka cabang asal keranjang tersebut
     if (this.keranjangService.hitungTotalJenisItem() > 0) {
       this.cabangTokoId = this.keranjangService.getTokoId();
     }
-    this.muatProduk();
   }
 
   totalKeranjangSebelumnya: number = 0;
@@ -58,6 +61,22 @@ export class ListProdukPage implements DoCheck {
   ionViewWillEnter() {
     this.muatProduk();
     this.muatToko();
+
+    // Sinkronisasi otomatis: selama mode offline, coba muat ulang dari server setiap 5 detik.
+    // Begitu berhasil, data terbaru tampil dan mode offline berakhir.
+    this.timerSubscription = interval(5000).subscribe(() => {
+      if (this.sedangOffline) {
+        this.muatProduk();
+        this.muatToko();
+      }
+    });
+  }
+
+  // Timer dihentikan saat meninggalkan halaman
+  ionViewWillLeave() {
+    if (this.timerSubscription) {
+      this.timerSubscription.unsubscribe();
+    }
   }
 
   muatToko() {
@@ -67,14 +86,24 @@ export class ListProdukPage implements DoCheck {
           this.listToko = [];
         } else {
           this.listToko = data;
+          this.dexie.simpanCache("toko", data);
         }
         this.cdr.markForCheck();
       },
       (error) => {
-        this.pesanError = "Gagal memuat daftar cabang. Periksa koneksi internet Anda.";
-        this.cdr.markForCheck();
+        this.muatTokoDariCache();
       }
     )
+  }
+
+  async muatTokoDariCache() {
+    const data = await this.dexie.ambilCache("toko");
+    if (data) {
+      this.listToko = data;
+    } else {
+      this.pesanError = "Gagal memuat daftar cabang. Periksa koneksi internet Anda.";
+    }
+    this.cdr.markForCheck();
   }
 
   cabangToko(nama_toko: string) {
@@ -97,10 +126,13 @@ export class ListProdukPage implements DoCheck {
     this.produkService.produkList(this.cabangTokoId).subscribe(
       (data) => {
         this.sedangMemuat = false;
+        this.sedangOffline = false;
         if (data.result === 'error') {
           this.listProduk = [];
         } else {
           this.listProduk = data;
+          // Simpan ke IndexedDB sebagai cadangan untuk mode offline
+          this.dexie.simpanCache("produk_" + this.cabangTokoId, data);
         }
         const keyword = this.kataKunciPencarian.trim();
         this.filterProduk(keyword, this.kategoriAktif);
@@ -108,10 +140,23 @@ export class ListProdukPage implements DoCheck {
       },
       (error) => {
         this.sedangMemuat = false;
-        this.pesanError = "Gagal memuat produk. Periksa koneksi internet Anda.";
-        this.cdr.markForCheck();
+        this.muatProdukDariCache();
       }
     )
+  }
+
+  // Dipakai saat server tidak bisa dihubungi: tampilkan daftar produk terakhir yang tersimpan
+  async muatProdukDariCache() {
+    const data = await this.dexie.ambilCache("produk_" + this.cabangTokoId);
+    if (data) {
+      this.listProduk = data;
+      this.sedangOffline = true;
+      const keyword = this.kataKunciPencarian.trim();
+      this.filterProduk(keyword, this.kategoriAktif);
+    } else {
+      this.pesanError = "Gagal memuat produk dan belum ada data tersimpan. Periksa koneksi internet Anda.";
+    }
+    this.cdr.markForCheck();
   }
 
   filterProduk(nama: string = "", kategori: string = "Semua") {
