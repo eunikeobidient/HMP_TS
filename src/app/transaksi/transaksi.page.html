@@ -24,7 +24,11 @@
       </ion-segment-button>
     </ion-segment>
   </div>
+
   <div *ngIf="jenisTampilan === 'semua'" class="tampilan">
+    <div class="status-box" *ngIf="sedangMemuat">Memuat data...</div>
+    <div class="status-box status-error" *ngIf="pesanError !== ''">{{ pesanError }}</div>
+
     <div class="filter-cabang">
       <ion-label class="filter-label">Cabang:</ion-label>
       <ion-select [(ngModel)]="cabangTokoId" (ionChange)="ambilSemuaTransaksi()" interface="popover">
@@ -59,6 +63,9 @@
   </div>
 
   <div class="tampilan" *ngIf="jenisTampilan === 'produk'">
+    <div class="status-box" *ngIf="sedangMemuatProduk">Memuat data...</div>
+    <div class="status-box status-error" *ngIf="pesanErrorProduk !== ''">{{ pesanErrorProduk }}</div>
+
     <ion-grid id="grid-select">
       <ion-row>
         <ion-col style="margin-right:10px">
@@ -77,8 +84,8 @@
       </ion-row>
       <ion-row>
         <ion-col>
-          <ion-select label="Cabang" labelPlacement="stacked" placeholder="Pilih Cabang"
-          [(ngModel)]="cabangTokoId" (ionChange)="filterRiwayatProduk()" interface="popover">
+          <ion-select label="Cabang" labelPlacement="stacked" placeholder="Pilih Cabang" [(ngModel)]="cabangTokoId"
+            (ionChange)="filterRiwayatProduk()" interface="popover">
             <ion-select-option value="0">Semua</ion-select-option>
             <ion-select-option *ngFor="let toko of listToko"
               value="{{toko.id}}">{{cabangToko(toko.nama)}}</ion-select-option>

@@ -13,6 +13,10 @@
       <ion-title size="large">Detail Produk</ion-title>
     </ion-toolbar>
   </ion-header>
+
+  <div class="status-box" *ngIf="sedangMemuat">Memuat data...</div>
+  <div class="status-box status-error" *ngIf="pesanError !== ''">{{ pesanError }}</div>
+
   <ion-card>
     <ion-card-header>
       <ion-card-title>

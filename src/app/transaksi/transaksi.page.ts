@@ -57,12 +57,12 @@ export class TransaksiPage {
         } else {
           this.listToko = data;
         }
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
       (error) => {
         this.pesanError = "Gagal memuat daftar cabang. Periksa koneksi internet Anda.";
         this.pesanErrorProduk = this.pesanError;
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       }
     )
   }
@@ -82,12 +82,12 @@ export class TransaksiPage {
         } else {
           this.riwayatTransaksi = data;
         }
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
       (error) => {
         this.sedangMemuat = false;
         this.pesanError = "Gagal memuat transaksi. Periksa koneksi internet Anda.";
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       }
     )
   }
@@ -104,12 +104,12 @@ export class TransaksiPage {
           this.riwayatProduk = [];
         }
         this.kelompokkanProduk();
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       },
       (error) => {
         this.sedangMemuatProduk = false;
         this.pesanErrorProduk = "Gagal memuat riwayat produk. Periksa koneksi internet Anda.";
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       }
     );
   }

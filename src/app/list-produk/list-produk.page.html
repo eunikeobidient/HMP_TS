@@ -50,6 +50,9 @@
     </ion-row>
   </ion-grid>
 
+  <div class="status-box" *ngIf="sedangMemuat">Memuat data...</div>
+  <div class="status-box status-error" *ngIf="pesanError !== ''">{{ pesanError }}</div>
+
   <ion-card class="product-cards" *ngFor="let product of produkTampil">
     <ion-card-header routerLink="/detail-produk/{{product.id}}/{{cabangTokoId}}">
       <ion-card-title class="custom-title" color="primary">{{ product.nama }}</ion-card-title>

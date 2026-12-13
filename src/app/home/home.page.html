@@ -16,6 +16,9 @@
     </ion-toolbar>
   </ion-header>
 
+  <div class="status-box" *ngIf="sedangMemuat">Memuat data...</div>
+  <div class="status-box status-error" *ngIf="pesanError !== ''">{{ pesanError }}</div>
+
   <div id="profile">
     <ion-list>
       <ion-item lines="none">
@@ -54,7 +57,8 @@
             <ion-img id="product-image" [src]="produkTerlaris.url"></ion-img>
             <div id="product-text">
               <ion-card-title class="product-text-item">{{ produkTerlaris.nama }}</ion-card-title>
-              <ion-card-subtitle class="product-text-item">Jumlah Terjual: {{ produkTerlaris.jumlah }}</ion-card-subtitle>
+              <ion-card-subtitle class="product-text-item">Jumlah Terjual: {{ produkTerlaris.jumlah
+                }}</ion-card-subtitle>
             </div>
           </ion-card-content>
           <ion-card-content *ngIf="!produkTerlaris" class="ion-text-center">

@@ -10,6 +10,9 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" class="ion-padding">
+  <div class="status-box" *ngIf="sedangMemuat">Memuat data...</div>
+  <div class="status-box status-error" *ngIf="pesanError !== ''">{{ pesanError }}</div>
+
   <ion-list lines="full">
 
     <ion-item>
@@ -50,8 +53,8 @@
     </div>
 
     <ion-item>
-      <ion-input label="Stok (Hanya untuk cabang {{cabangToko(toko.nama)}})*" labelPlacement="stacked" type="number" [(ngModel)]="produk.stok" name="stock"
-        placeholder="Contoh: 10"></ion-input>
+      <ion-input label="Stok (Hanya untuk cabang {{cabangToko(toko.nama)}})*" labelPlacement="stacked" type="number"
+        [(ngModel)]="produk.stok" name="stock" placeholder="Contoh: 10"></ion-input>
     </ion-item>
     <div class="error-message" *ngIf="isInvalidStock()">
       <small>Stok tidak boleh kosong atau negatif.</small>
@@ -65,12 +68,12 @@
     </ion-item>
     <ion-item *ngIf="imageType=='Camera'">
       <ion-button (click)="checkAndCapture()">Capture Image</ion-button>
-      <ion-img [src]="base64" *ngIf="base64"/>
+      <ion-img [src]="base64" *ngIf="base64" />
     </ion-item>
     <ion-item *ngIf="imageType=='URL'">
-      <ion-input label="URL Gambar (Opsional)" labelPlacement="stacked" type="url" [(ngModel)]="produk.url"
-        name="url" placeholder="https://..."></ion-input>
-        <ion-img [src]="produk.url"/>
+      <ion-input label="URL Gambar (Opsional)" labelPlacement="stacked" type="url" [(ngModel)]="produk.url" name="url"
+        placeholder="https://..."></ion-input>
+      <ion-img [src]="produk.url" />
     </ion-item>
 
     <div class="helper-msg">
@@ -80,8 +83,10 @@
   </ion-list>
 
   <div class="action-buttons">
-    <ion-button expand="block" color="success" (click)="simpanProduk()" class="submit-btn">
-      Simpan Produk
+    <ion-button expand="block" color="success" (click)="simpanProduk()" class="submit-btn"
+      [disabled]="sedangMenyimpan || sedangMemuat || pesanError !== ''">
+      <span *ngIf="!sedangMenyimpan">Simpan Produk</span>
+      <span *ngIf="sedangMenyimpan">Menyimpan...</span>
     </ion-button>
 
     <ion-alert [isOpen]="showAlert" header="Simpan Produk" message="Produk berhasil ditambahkan!"

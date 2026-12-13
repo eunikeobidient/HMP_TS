@@ -55,12 +55,12 @@
     </ion-item>
     <ion-item *ngIf="imageType=='Camera'">
       <ion-button (click)="checkAndCapture()">Capture Image</ion-button>
-      <ion-img [src]="base64" *ngIf="base64"/>
+      <ion-img [src]="base64" *ngIf="base64" />
     </ion-item>
     <ion-item *ngIf="imageType=='URL'">
       <ion-input label="URL Gambar (Opsional)" labelPlacement="stacked" type="url" [(ngModel)]="produkBaru.url"
         name="url" placeholder="https://..."></ion-input>
-        <ion-img [src]="produkBaru.url"/>
+      <ion-img [src]="produkBaru.url" />
     </ion-item>
     <div class="helper-msg">
       <small>Kosongkan jika tidak ada, akan diganti gambar default.</small>
@@ -69,8 +69,9 @@
   </ion-list>
 
   <div class="action-buttons">
-    <ion-button expand="block" color="success" (click)="simpanProduk()" class="submit-btn">
-      Simpan Produk
+    <ion-button expand="block" color="success" (click)="simpanProduk()" class="submit-btn" [disabled]="sedangMenyimpan">
+      <span *ngIf="!sedangMenyimpan">Simpan Produk</span>
+      <span *ngIf="sedangMenyimpan">Menyimpan...</span>
     </ion-button>
 
     <ion-alert [isOpen]="showAlert" header="Simpan Produk" message="Produk berhasil ditambahkan!"

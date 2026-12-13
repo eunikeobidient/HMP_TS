@@ -18,9 +18,14 @@
         </ion-input>
       </ion-item>
     </ion-list>
-    <ion-button expand="block" color="primary" class="login-btn" (click)="login()">
-      LOGIN
+
+    <ion-button expand="block" color="primary" class="login-btn" (click)="login()" [disabled]="sedangMemuat">
+      <span *ngIf="!sedangMemuat">LOGIN</span>
+      <span *ngIf="sedangMemuat">Memproses login...</span>
     </ion-button>
+
+    <div class="status-box status-error" *ngIf="pesanError !== ''">{{ pesanError }}</div>
+
     <ion-alert [isOpen]="loginGagal" (didDismiss)="loginGagal = false" header="KESALAHAN" subHeader="Gagal Login"
       message="Username atau password salah" [buttons]="alertButtons">
     </ion-alert>
