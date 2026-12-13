@@ -21,18 +21,23 @@ export class LoginPage implements OnInit {
   loggedInUser: any = {};
 
   loginGagal: boolean = false;
+  sedangMemuat: boolean = false;
+  pesanError: string = "";
   alertButtons = ['OK'];
 
-  checkLogin(){
-    if(localStorage.getItem("app_username") && localStorage.getItem("app_fullname")){
+  checkLogin() {
+    if (localStorage.getItem("app_username") && localStorage.getItem("app_fullname")) {
       Auth.isLoggedIn = true;
       this.router.navigate(['/home']);
     }
   }
 
   login() {
+    this.sedangMemuat = true;
+    this.pesanError = "";
     this.authService.doLogin(this.username, this.password).subscribe(
       (data) => {
+        this.sedangMemuat = false;
         if (data.result === 'success') {
           Auth.isLoggedIn = true;
           this.loginGagal = false;
@@ -47,6 +52,11 @@ export class LoginPage implements OnInit {
           this.loginGagal = true;
           this.cdr.markForCheck();
         }
+      },
+      (error) => {
+        this.sedangMemuat = false;
+        this.pesanError = "Gagal terhubung ke server. Periksa koneksi internet Anda.";
+        this.cdr.markForCheck();
       }
     )
   }

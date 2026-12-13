@@ -16,6 +16,8 @@ export class HomePage {
   riwayatTransaksi: any[] = [];
   totalTransaksiHariIni: number = 0;
   produkTerlaris: any = null;
+  sedangMemuat: boolean = false;
+  pesanError: string = "";
 
   constructor(
     private produkService: ProdukService,
@@ -23,34 +25,15 @@ export class HomePage {
     private cdr: ChangeDetectorRef
   ) { }
 
-  ngOnInit() {
-    this.produkService.produkList(this.cabangTokoId).subscribe(
-      (data) => {
-        if (data.result === "error") {
-          this.listProduk = [];
-        } else {
-          this.listProduk = data;
-        }
-        this.jumlahProduk = this.listProduk.length;
-        this.produkTerlaris = this.hitungProdukTerlaris();
-        this.cdr.markForCheck();
-      }
-    )
-    this.transaksiService.riwayatTransaksi(0).subscribe(
-      (data) => {
-        if (data.result === "error") {
-          this.riwayatTransaksi = [];
-        } else {
-          this.riwayatTransaksi = data;
-        }
-        this.totalTransaksiHariIni = this.hitungTotalTransaksiHariIni();
-        this.produkTerlaris = this.hitungProdukTerlaris();
-        this.cdr.markForCheck();
-      }
-    )
+  // Dipanggil setiap kali halaman Dashboard dibuka
+  ionViewWillEnter() {
+    this.muatData();
   }
 
-  ionViewWillEnter() {
+  // Ambil data produk dulu, setelah itu data transaksi, baru dihitung
+  muatData() {
+    this.sedangMemuat = true;
+    this.pesanError = "";
     this.produkService.produkList(this.cabangTokoId).subscribe(
       (data) => {
         if (data.result === "error") {
@@ -59,19 +42,29 @@ export class HomePage {
           this.listProduk = data;
         }
         this.jumlahProduk = this.listProduk.length;
-        this.produkTerlaris = this.hitungProdukTerlaris();
-        this.cdr.markForCheck();
-      }
-    )
-    this.transaksiService.riwayatTransaksi(0).subscribe(
-      (data) => {
-        if (data.result === "error") {
-          this.riwayatTransaksi = [];
-        } else {
-          this.riwayatTransaksi = data;
-        }
-        this.totalTransaksiHariIni = this.hitungTotalTransaksiHariIni();
-        this.produkTerlaris = this.hitungProdukTerlaris();
+
+        this.transaksiService.riwayatTransaksi(0).subscribe(
+          (data2) => {
+            this.sedangMemuat = false;
+            if (data2.result === "error") {
+              this.riwayatTransaksi = [];
+            } else {
+              this.riwayatTransaksi = data2;
+            }
+            this.totalTransaksiHariIni = this.hitungTotalTransaksiHariIni();
+            this.produkTerlaris = this.hitungProdukTerlaris();
+            this.cdr.markForCheck();
+          },
+          (error) => {
+            this.sedangMemuat = false;
+            this.pesanError = "Gagal memuat data transaksi. Periksa koneksi internet Anda.";
+            this.cdr.markForCheck();
+          }
+        )
+      },
+      (error) => {
+        this.sedangMemuat = false;
+        this.pesanError = "Gagal memuat data produk. Periksa koneksi internet Anda.";
         this.cdr.markForCheck();
       }
     )

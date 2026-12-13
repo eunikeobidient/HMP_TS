@@ -17,6 +17,8 @@ export class ListProdukPage implements DoCheck {
   produkTampil: any[] = [];
   listToko: any[] = [];
   cabangTokoId: number = 1;
+  sedangMemuat: boolean = false;
+  pesanError: string = "";
 
   constructor(private produkService: ProdukService, private keranjangService: KeranjangService,
     private animationCtrl: AnimationController, private cdr: ChangeDetectorRef) { }
@@ -67,6 +69,10 @@ export class ListProdukPage implements DoCheck {
           this.listToko = data;
         }
         this.cdr.markForCheck();
+      },
+      (error) => {
+        this.pesanError = "Gagal memuat daftar cabang. Periksa koneksi internet Anda.";
+        this.cdr.markForCheck();
       }
     )
   }
@@ -86,8 +92,11 @@ export class ListProdukPage implements DoCheck {
   }
 
   muatProduk() {
+    this.sedangMemuat = true;
+    this.pesanError = "";
     this.produkService.produkList(this.cabangTokoId).subscribe(
       (data) => {
+        this.sedangMemuat = false;
         if (data.result === 'error') {
           this.listProduk = [];
         } else {
@@ -95,6 +104,11 @@ export class ListProdukPage implements DoCheck {
         }
         const keyword = this.kataKunciPencarian.trim();
         this.filterProduk(keyword, this.kategoriAktif);
+        this.cdr.markForCheck();
+      },
+      (error) => {
+        this.sedangMemuat = false;
+        this.pesanError = "Gagal memuat produk. Periksa koneksi internet Anda.";
         this.cdr.markForCheck();
       }
     )

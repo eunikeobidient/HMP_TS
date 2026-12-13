@@ -20,6 +20,10 @@ export class EditProdukPage implements OnInit {
   showAlert = false;
   public alertButtons = ['OK'];
 
+  sedangMemuat: boolean = false;
+  sedangMenyimpan: boolean = false;
+  pesanError: string = "";
+
   base64: any
   imageType: string = 'URL'
 
@@ -28,15 +32,33 @@ export class EditProdukPage implements OnInit {
     this.route.params.subscribe(params => {
       this.produkId = Number(params['produkId']);
       this.cabangTokoId = Number(params['tokoId']);
+      this.sedangMemuat = true;
+      this.pesanError = "";
       this.produkService.getProdukById(this.produkId, this.cabangTokoId).subscribe(
         (data) => {
-          this.produk = data[0];
+          this.sedangMemuat = false;
+          if (data.result === 'error') {
+            this.pesanError = data.message;
+          } else {
+            this.produk = data[0];
+          }
+          this.cdr.markForCheck();
+        },
+        (error) => {
+          this.sedangMemuat = false;
+          this.pesanError = "Gagal memuat data produk. Periksa koneksi internet Anda.";
           this.cdr.markForCheck();
         }
       )
       this.produkService.getTokoById(this.cabangTokoId).subscribe(
         (data) => {
-          this.toko = data[0];
+          if (data.result !== 'error') {
+            this.toko = data[0];
+          }
+          this.cdr.markForCheck();
+        },
+        (error) => {
+          this.pesanError = "Gagal memuat data cabang. Periksa koneksi internet Anda.";
           this.cdr.markForCheck();
         }
       )
@@ -75,11 +97,14 @@ export class EditProdukPage implements OnInit {
     this.isSubmitted = true;
 
     if (this.isFormValid()) {
+      if (this.imageType == 'Camera' && !this.base64) {
+        alert('Silakan ambil foto terlebih dahulu.');
+        return;
+      }
+
+      this.sedangMenyimpan = true;
+
       if (this.imageType == 'Camera') {
-        if (!this.base64) {
-          alert('Silakan ambil foto terlebih dahulu.');
-          return;
-        }
         this.produk.url = "https://ubaya.fun/hybrid/160424019/simobile/images/" + this.produk.nama + ".png"
         this.produkService.uploadImage(this.produk.nama, this.base64).subscribe(
           (response: any) => {
@@ -87,6 +112,14 @@ export class EditProdukPage implements OnInit {
               alert("photo uploaded");
               this.updateProdukKeDatabase();
             }
+            else {
+              alert('Gagal mengunggah foto, silakan coba lagi.');
+              this.sedangMenyimpan = false;
+              this.cdr.markForCheck();
+            }
+          },
+          (error) => {
+            this.gagalTerhubung();
           }
         )
       }
@@ -109,21 +142,37 @@ export class EditProdukPage implements OnInit {
         if (response.result === 'success') {
           this.produkService.editStok(this.produk.id, this.cabangTokoId, this.produk.stok).subscribe(
             (response: any) => {
+              this.sedangMenyimpan = false;
               if (response.result === 'success') {
                 this.showAlert = true;
-                this.cdr.markForCheck();
               }
               else {
                 alert(response.message);
               }
+              this.cdr.markForCheck();
+            },
+            (error) => {
+              this.gagalTerhubung();
             }
           )
         }
         else {
+          this.sedangMenyimpan = false;
           alert(response.message);
+          this.cdr.markForCheck();
         }
+      },
+      (error) => {
+        this.gagalTerhubung();
       }
     )
+  }
+
+  // Jika saat pemanggilan API gagal karena tidak ada koneksi
+  gagalTerhubung() {
+    this.sedangMenyimpan = false;
+    alert("Gagal terhubung ke server. Periksa koneksi internet Anda.");
+    this.cdr.markForCheck();
   }
 
   onAlertDismiss() {
@@ -147,14 +196,20 @@ export class EditProdukPage implements OnInit {
   }
 
   async checkAndCapture() {
-    const status = await Camera.checkPermissions();
+    try {
+      const status = await Camera.checkPermissions();
 
-    if (status.camera === 'denied') {
-      this.handleCameraDenied();
-      return;
+      if (status.camera === 'denied') {
+        this.handleCameraDenied();
+        return;
+      }
+
+      await this.captureImage();
+      this.cdr.markForCheck();
+    } catch (error) {
+      // Terjadi saat user menekan Block pada izin kamera atau menutup kamera tanpa mengambil foto
+      alert('Foto tidak berhasil diambil. Pastikan izin kamera sudah diberikan.');
     }
-
-    await this.captureImage();
   }
 
   handleCameraDenied() {

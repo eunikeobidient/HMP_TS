@@ -13,6 +13,8 @@ export class DetailProdukPage implements OnInit {
   cabangTokoId = 0;
   produk: any = {};
   toko: any = {};
+  sedangMemuat: boolean = false;
+  pesanError: string = "";
 
   showAlert = false;
   public alertButtons = [
@@ -35,15 +37,33 @@ export class DetailProdukPage implements OnInit {
     this.route.params.subscribe(params => {
       this.produkId = Number(params['produkId']);
       this.cabangTokoId = Number(params['tokoId']);
+      this.sedangMemuat = true;
+      this.pesanError = "";
       this.produkService.getProdukById(this.produkId, this.cabangTokoId).subscribe(
         (data) => {
-          this.produk = data[0];
+          this.sedangMemuat = false;
+          if (data.result === 'error') {
+            this.pesanError = data.message;
+          } else {
+            this.produk = data[0];
+          }
+          this.cdr.markForCheck();
+        },
+        (error) => {
+          this.sedangMemuat = false;
+          this.pesanError = "Gagal memuat detail produk. Periksa koneksi internet Anda.";
           this.cdr.markForCheck();
         }
       )
       this.produkService.getTokoById(this.cabangTokoId).subscribe(
         (data) => {
-          this.toko = data[0];
+          if (data.result !== 'error') {
+            this.toko = data[0];
+          }
+          this.cdr.markForCheck();
+        },
+        (error) => {
+          this.pesanError = "Gagal memuat data cabang. Periksa koneksi internet Anda.";
           this.cdr.markForCheck();
         }
       )
@@ -66,6 +86,9 @@ export class DetailProdukPage implements OnInit {
         else {
           alert(response.message);
         }
+      },
+      (error) => {
+        alert("Gagal terhubung ke server. Periksa koneksi internet Anda.");
       }
     )
   }

@@ -22,6 +22,7 @@ export class TambahProdukPage implements OnInit {
 
   isSubmitted = false;
   showAlert = false;
+  sedangMenyimpan: boolean = false;
   public alertButtons = ['OK'];
 
   base64: any
@@ -64,11 +65,14 @@ export class TambahProdukPage implements OnInit {
     this.isSubmitted = true;
 
     if (this.isFormValid()) {
+      if (this.imageType == 'Camera' && !this.base64) {
+        alert('Silakan ambil foto terlebih dahulu.');
+        return;
+      }
+
+      this.sedangMenyimpan = true;
+
       if (this.imageType == 'Camera') {
-        if (!this.base64) {
-          alert('Silakan ambil foto terlebih dahulu.');
-          return;
-        }
         this.produkBaru.url = "https://ubaya.fun/hybrid/160424019/simobile/images/" + this.produkBaru.nama + ".png"
         this.produkService.uploadImage(this.produkBaru.nama, this.base64).subscribe(
           (response: any) => {
@@ -76,6 +80,14 @@ export class TambahProdukPage implements OnInit {
               alert("photo uploaded");
               this.tambahProdukkeDatabase();
             }
+            else {
+              alert('Gagal mengunggah foto, silakan coba lagi.');
+              this.sedangMenyimpan = false;
+              this.cdr.markForCheck();
+            }
+          },
+          (error) => {
+            this.gagalTerhubung();
           }
         )
       }
@@ -94,15 +106,27 @@ export class TambahProdukPage implements OnInit {
       this.produkBaru.url || 'https://placehold.co/600x400/png'
     ).subscribe(
       (response: any) => {
+        this.sedangMenyimpan = false;
         if (response.result === 'success') {
           this.showAlert = true;
           this.clearPages();
-          this.cdr.markForCheck();
         }
         else {
           alert(response.message)
         }
-      });
+        this.cdr.markForCheck();
+      },
+      (error) => {
+        this.gagalTerhubung();
+      }
+    );
+  }
+
+  // Jika saat pemanggilan API gagal karena tidak ada koneksi
+  gagalTerhubung() {
+    this.sedangMenyimpan = false;
+    alert("Gagal terhubung ke server. Periksa koneksi internet Anda.");
+    this.cdr.markForCheck();
   }
 
   clearPages() {
@@ -137,14 +161,20 @@ export class TambahProdukPage implements OnInit {
   }
 
   async checkAndCapture() {
-    const status = await Camera.checkPermissions();
+    try {
+      const status = await Camera.checkPermissions();
 
-    if (status.camera === 'denied') {
-      this.handleCameraDenied();
-      return;
+      if (status.camera === 'denied') {
+        this.handleCameraDenied();
+        return;
+      }
+
+      await this.captureImage();
+      this.cdr.markForCheck();
+    } catch (error) {
+      // Terjadi saat user menekan Block pada izin kamera atau menutup kamera tanpa mengambil foto
+      alert('Foto tidak berhasil diambil. Pastikan izin kamera sudah diberikan.');
     }
-
-    await this.captureImage();
   }
 
   handleCameraDenied() {
