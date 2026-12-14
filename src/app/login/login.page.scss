@@ -20,7 +20,7 @@
         font-size: 32px;
         margin: 0;
         letter-spacing: 2px;
-        color: var(--ion-color-dark);
+        color: var(--ion-text-color);
     }
 
     .subtitle {
@@ -37,6 +37,8 @@
 
 .input-item {
     margin-bottom: 15px;
+    --background: transparent;
+    --color: var(--ion-text-color);
     --border-radius: 10px;
     border: 1px solid var(--ion-color-step-150, #d7d8da);
     border-radius: 10px;
@@ -49,4 +51,21 @@
     --border-radius: 10px;
     font-weight: bold;
     letter-spacing: 1px;
+}
+
+:host-context(body.dark) {
+    .header-section {
+        .app-title {
+            color: #ffffff;
+        }
+
+        .subtitle {
+            color: #a0a0a0;
+        }
+    }
+
+    .input-item {
+        --color: #ffffff;
+        border-color: #383a3e;
+    }
 }

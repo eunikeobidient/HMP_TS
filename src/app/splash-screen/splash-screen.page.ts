@@ -25,13 +25,18 @@ export class SplashScreenPage implements OnInit {
     const bumperLogo = document.querySelector('#bumperLogo') as HTMLElement;
     const bumperTitle = document.querySelector('#bumperTitle') as HTMLElement;
 
+    const isDark = document.body.classList.contains('dark') || localStorage.getItem('app_dark_mode') === 'true';
+    const targetBg = isDark ? '#121212' : '#ffffff';
+    const targetLogoColor = isDark ? '#ffffff' : 'var(--ion-color-primary)';
+    const targetTitleColor = isDark ? '#ffffff' : '#000000';
+
     const bgAnim = this.animationCtrl.create()
       .addElement(bumperScreen)
       .duration(300)
       .delay(500)
       .keyframes([
         { offset: 0, background: 'var(--ion-color-primary)' },
-        { offset: 1, background: '#ffffff' }
+        { offset: 1, background: targetBg }
       ]);
 
     const logoAnim = this.animationCtrl.create()
@@ -40,7 +45,7 @@ export class SplashScreenPage implements OnInit {
       .delay(500)
       .keyframes([
         { offset: 0, color: '#ffffff' },
-        { offset: 1, color: 'var(--ion-color-primary)' }
+        { offset: 1, color: targetLogoColor }
       ]);
 
     const titleAnim = this.animationCtrl.create()
@@ -49,7 +54,7 @@ export class SplashScreenPage implements OnInit {
       .delay(500)
       .keyframes([
         { offset: 0, color: '#ffffff' },
-        { offset: 1, color: '#000000' }
+        { offset: 1, color: targetTitleColor }
       ]);
 
     const animasiWarna = this.animationCtrl.create().addAnimation([bgAnim, logoAnim, titleAnim]);
