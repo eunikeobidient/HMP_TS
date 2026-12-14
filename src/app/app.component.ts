@@ -35,10 +35,8 @@ export class AppComponent {
     return Auth.isLoggedIn;
   }
 
-  logout() {
-    setTimeout(() => {
-      this.authService.doLogout();
-      window.location.replace('/login');
-    }, 300);
+  async logout() {
+    this.authService.doLogout();
+    window.location.reload();
   }
 }
