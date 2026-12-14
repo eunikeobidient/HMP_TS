@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AnimationController } from '@ionic/angular';
+import { Auth } from '../auth';
 
 @Component({
   selector: 'app-splash-screen',
@@ -65,6 +66,12 @@ export class SplashScreenPage implements OnInit {
 
     await fadeOutAnim.play();
 
-    this.router.navigate(['/login'], { replaceUrl: true });
+    if(localStorage.getItem("app_username") && localStorage.getItem("app_fullname")){
+      Auth.isLoggedIn = true;
+      this.router.navigate(['/home'], { replaceUrl: true });
+    } else{
+      Auth.isLoggedIn = false;
+      this.router.navigate(['/login'], { replaceUrl: true })
+    }
   }
 }

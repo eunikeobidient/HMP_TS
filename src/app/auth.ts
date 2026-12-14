@@ -6,11 +6,15 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
     providedIn: 'root'
 })
 export class Auth {
-    static isLoggedIn = false;
-    //static username = "admin";
-    //static password = "admin123";
+    static isLoggedIn = !!(localStorage.getItem("app_username") && localStorage.getItem("app_fullname"))
 
     constructor(private http: HttpClient) { }
+
+    cekStatusLogin(): boolean{
+        const valid = !!(localStorage.getItem("app_username") && localStorage.getItem("app_fullname"))
+        Auth.isLoggedIn = valid
+        return valid
+    }
 
     doLogin(username: string, password: string): Observable<any> {
         const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });

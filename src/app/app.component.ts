@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { Auth } from './auth';
-import { Router } from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
 import { defineCustomElements } from '@ionic/pwa-elements/loader';
 
 @Component({
@@ -12,18 +12,31 @@ import { defineCustomElements } from '@ionic/pwa-elements/loader';
 export class AppComponent {
   constructor(private authService: Auth, private router: Router) {
     defineCustomElements(window);
-    if(localStorage.getItem("app_dark_mode") === "true"){
+    if (localStorage.getItem("app_dark_mode") === "true") {
       document.body.classList.add('dark');
     }
+
+    this.authService.cekStatusLogin()
+
+    this.router.events.subscribe((event) => {
+      if (event instanceof NavigationEnd) {
+        const url = event.urlAfterRedirects
+        const sudahLogin = this.authService.cekStatusLogin()
+        const halamanBebas = url.startsWith('/splash-screen') || url.startsWith('/login') || url.startsWith('/peta-cabang');
+
+        if (!sudahLogin && !halamanBebas) {
+          this.router.navigate(['/login'], { replaceUrl: true });
+        }
+      }
+    })
   }
-  get isLoggedIn(): boolean{
+
+  get isLoggedIn(): boolean {
     return Auth.isLoggedIn;
   }
 
-  logout(){
-    setTimeout(() => {
-      this.authService.doLogout();
-      window.location.replace('/login');
-    }, 300);
+  logout() {
+    this.authService.doLogout();
+    this.router.navigate(['/login'], { replaceUrl: true });
   }
 }
