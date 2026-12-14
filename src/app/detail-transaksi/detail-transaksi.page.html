@@ -24,8 +24,9 @@
       </ion-card-title>
     </ion-card-header>
     <ion-card-content>
-      <ion-card-subtitle>{{riwayatTransaksi.customer}}</ion-card-subtitle>
-      <ion-card-subtitle>{{riwayatTransaksi.tanggal}} {{showBulan(riwayatTransaksi.bulan)}}
+      <ion-card-subtitle>Nama Customer: {{riwayatTransaksi.customer}}</ion-card-subtitle>
+      <ion-card-subtitle>Cabang: {{ toko.nama }}</ion-card-subtitle>
+      <ion-card-subtitle>Tanggal: {{riwayatTransaksi.tanggal}} {{showBulan(riwayatTransaksi.bulan)}}
         {{riwayatTransaksi.tahun}}</ion-card-subtitle>
       <ion-card-subtitle>Jenis Transaksi: {{riwayatTransaksi.jenis_transaksi}}</ion-card-subtitle>
     </ion-card-content>

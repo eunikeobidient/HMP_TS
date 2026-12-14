@@ -2,6 +2,7 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { TransaksiService, RiwayatTransaksi } from '../transaksi.service';
 import { Dexieservice } from '../dexieservice';
+import { ProdukService } from '../produk.service';
 
 @Component({
   selector: 'app-detail-transaksi',
@@ -12,6 +13,7 @@ import { Dexieservice } from '../dexieservice';
 export class DetailTransaksiPage implements OnInit {
 
   no_nota = "";
+  toko: any = {};
 
   riwayatTransaksi: RiwayatTransaksi = {
     no_nota: '',
@@ -33,7 +35,8 @@ export class DetailTransaksiPage implements OnInit {
     private route: ActivatedRoute,
     private transaksiService: TransaksiService,
     private dexie: Dexieservice,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private produkService: ProdukService
   ) { }
 
   ngOnInit() {
@@ -56,6 +59,7 @@ export class DetailTransaksiPage implements OnInit {
         } else {
           this.riwayatTransaksi = data;
           this.dexie.simpanCache("nota_" + this.no_nota, data);
+          this.muatToko(Number(this.riwayatTransaksi.toko_id));
         }
         this.cdr.markForCheck();
       },
@@ -66,10 +70,36 @@ export class DetailTransaksiPage implements OnInit {
     );
   }
 
+  muatToko(tokoId: number){
+    if(!tokoId) return;
+
+    this.produkService.getTokoById(tokoId).subscribe(
+      (data) => {
+        if(data.result !== "error" && data.length > 0){
+          this.toko = data[0];
+          this.dexie.simpanCache("toko_" + tokoId, data[0]);
+        }
+        this.cdr.markForCheck();
+      },
+      async () => {
+        let cacheToko = await this.dexie.ambilCache("toko_" + tokoId);
+        if (!cacheToko) {
+          const listToko: any[] = await this.dexie.ambilCache("toko");
+          if (listToko) {
+            cacheToko = listToko.find(t => Number(t.id) === tokoId) || null;
+          }
+        }
+        if (cacheToko) {
+          this.toko = cacheToko;
+        }
+        this.cdr.markForCheck();
+      }
+    )
+  }
+
   async muatDariCache() {
     let cacheNota = await this.dexie.ambilCache("nota_" + this.no_nota);
 
-    // Jika nota belum pernah dibuka satuan, cari dari cache riwayat transaksi
     if (!cacheNota) {
       const daftarTransaksi: RiwayatTransaksi[] = await this.dexie.ambilCache("riwayat_transaksi_0");
       if (daftarTransaksi) {
@@ -80,6 +110,7 @@ export class DetailTransaksiPage implements OnInit {
     if (cacheNota) {
       this.riwayatTransaksi = cacheNota;
       this.sedangOffline = true;
+      this.muatToko(Number(cacheNota.toko_id));
     } else {
       this.pesanError = "Gagal memuat detail transaksi dan data belum tersimpan di perangkat.";
     }
