@@ -23,13 +23,13 @@
     </ion-button>
   </div>
 
-  <ion-grid>
+<ion-grid>
     <ion-row>
-      <ion-col>
-        <div class="filter-kategori">
-          <ion-label class="filter-label">Kategori:</ion-label>
+      <ion-col size="6">
+        <div class="filter-kategori" style="display: flex; align-items: center; gap: 4px; width: 100%;">
+          <ion-label class="filter-label" style="white-space: nowrap; flex-shrink: 0;">Kategori:</ion-label>
           <ion-select [(ngModel)]="kategoriAktif" (ionChange)="muatProduk()" interface="popover"
-            class="kategori-select">
+            class="kategori-select" style="flex: 1; min-width: 0; max-width: 100%;">
             <ion-select-option value="Semua">Semua</ion-select-option>
             <ion-select-option value="Sembako">Sembako</ion-select-option>
             <ion-select-option value="Makanan">Makanan</ion-select-option>
@@ -38,10 +38,11 @@
           </ion-select>
         </div>
       </ion-col>
-      <ion-col>
-        <div class="filter-cabang">
-          <ion-label class="filter-label">Cabang:</ion-label>
-          <ion-select [(ngModel)]="cabangTokoId" (ionChange)="gantiCabang()" interface="popover">
+      <ion-col size="6">
+        <div class="filter-cabang" style="display: flex; align-items: center; gap: 4px; width: 100%;">
+          <ion-label class="filter-label" style="white-space: nowrap; flex-shrink: 0;">Cabang:</ion-label>
+          <ion-select [(ngModel)]="cabangTokoId" (ionChange)="gantiCabang()" interface="popover"
+            style="flex: 1; min-width: 0; max-width: 100%;">
             <ion-select-option *ngFor="let toko of listToko"
               [value]="toko.id">{{cabangToko(toko.nama)}}</ion-select-option>
           </ion-select>

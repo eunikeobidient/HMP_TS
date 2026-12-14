@@ -12,6 +12,7 @@ import { Dexieservice } from '../dexieservice';
 })
 export class HomePage {
   cabangTokoId: number = 1;
+  listToko: any[] = [];
   listProduk: Produk_Temp[] = [];
   jumlahProduk: number = 0;
   riwayatTransaksi: RiwayatTransaksi[] = [];
@@ -23,6 +24,8 @@ export class HomePage {
   namaUser: string = "Bu Marni";
   sedangOffline: boolean = false;
 
+  tanggalHariIniText: string = "";
+
   constructor(
     private produkService: ProdukService,
     private transaksiService: TransaksiService,
@@ -33,15 +36,40 @@ export class HomePage {
   // Dipanggil setiap kali halaman Dashboard dibuka
   ionViewWillEnter() {
     this.namaUser = localStorage.getItem("app_fullname") || "Bu Marni";
+    const now = new Date();
+    this.tanggalHariIniText = `${now.getDate()} ${this.transaksiService.showBulan(now.getMonth() + 1)} ${now.getFullYear()}`;
+    this.muatToko()
     this.muatData();
+  }
+
+  muatToko(){
+    this.produkService.tokoList().subscribe(
+      (data) => {
+        if(data.result !== "error"){
+          this.listToko = data.map((t: any) => ({ ...t, id: Number(t.id) }));
+          this.dexie.simpanCache("toko", this.listToko);
+        }
+        this.cdr.markForCheck();
+      },
+      async () => {
+        const cacheToko = await this.dexie.ambilCache("toko");
+        if(cacheToko){
+          this.listToko = cacheToko;
+          this.cdr.markForCheck();
+        }
+      }
+    )
   }
 
   // Ambil data produk dulu, setelah itu data transaksi, baru dihitung
   muatData() {
+    const idCabang = Number(this.cabangTokoId);
+    const idProdukQuery = idCabang === 0 ? 1 : idCabang;
+
     this.sedangMemuat = true;
     this.pesanError = "";
 
-    this.produkService.produkList(this.cabangTokoId).subscribe(
+    this.produkService.produkList(idProdukQuery).subscribe(
       (data) => {
         this.sedangOffline = false;
         if (data.result === "error") {
@@ -52,26 +80,26 @@ export class HomePage {
         }
         this.jumlahProduk = this.listProduk.length;
 
-        this.transaksiService.riwayatTransaksi(0).subscribe(
+        this.transaksiService.riwayatTransaksi(idCabang).subscribe(
           (data2) => {
             this.sedangMemuat = false;
             if (data2.result === "error") {
               this.riwayatTransaksi = [];
             } else {
               this.riwayatTransaksi = data2;
-              this.dexie.simpanCache("riwayat_transaksi_0", data2);
+              this.dexie.simpanCache("riwayat_transaksi_" + idCabang, data2);
             }
             this.totalTransaksiHariIni = this.hitungTotalTransaksiHariIni();
             this.produkTerlaris = this.hitungProdukTerlaris();
             this.cdr.markForCheck();
           },
-          (error) => {
+          () => {
             this.sedangMemuat = false;
             this.muatDataDariCache();
           }
         )
       },
-      (error) => {
+      () => {
         this.sedangMemuat = false;
         this.muatDataDariCache();
       }
@@ -79,8 +107,10 @@ export class HomePage {
   }
 
   async muatDataDariCache(){
-    const cacheProduk = await this.dexie.ambilCache("produk_" + this.cabangTokoId);
-    const cacheTransaksi = await this.dexie.ambilCache("riwayat_transaksi_0");
+    const idCabang = Number(this.cabangTokoId)
+    const idProdukQuery = idCabang === 0 ? 1 : idCabang
+    const cacheProduk = await this.dexie.ambilCache("produk_" + idProdukQuery);
+    const cacheTransaksi = await this.dexie.ambilCache("riwayat_transaksi_" + idCabang);
 
     if (cacheProduk || cacheTransaksi ){
       this.sedangOffline = true;
@@ -90,6 +120,11 @@ export class HomePage {
       this.totalTransaksiHariIni = this.hitungTotalTransaksiHariIni();
       this.produkTerlaris = this.hitungProdukTerlaris();
     } else{
+      this.listProduk = [];
+      this.jumlahProduk = 0;
+      this.riwayatTransaksi = [];
+      this.totalTransaksiHariIni = 0;
+      this.produkTerlaris = null;
       this.pesanError = "Gagal memuat data dan belum ada data tersimpan. Periksa koneksi internet Anda.";
     }
     this.cdr.markForCheck();

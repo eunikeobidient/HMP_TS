@@ -178,7 +178,7 @@ export class TambahProdukPage implements OnInit {
   }
 
   handleCameraDenied() {
-    alert('Camera access is blocked. Please enable camera permissions in your browser address bar settings.');
+    alert('Akses kamera diblokir. Harap aktifkan izin kamera melalui pengaturan di browser Anda.');
   }
 
 }

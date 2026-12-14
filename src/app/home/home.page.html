@@ -34,6 +34,14 @@
           <p>Toko Makmur Jaya</p>
         </ion-label>
       </ion-item>
+      <ion-item lines="full">
+        <ion-select label="Cabang" labelPlacement="start" [(ngModel)]="cabangTokoId" (ionChange)="muatData()" interface="popover">
+          <ion-select-option [value]="0">Semua Cabang</ion-select-option>
+          <ion-select-option *ngFor="let toko of listToko" [value]="toko.id">
+            {{ toko.nama }}
+          </ion-select-option>
+        </ion-select>
+      </ion-item>
     </ion-list>
   </div>
 
@@ -55,7 +63,7 @@
     <ion-row>
       <ion-col>
         <ion-card>
-          <ion-card-subtitle>Produk Terlaris</ion-card-subtitle>
+          <ion-card-subtitle>Produk Terlaris Hari ini ({{ tanggalHariIniText }})</ion-card-subtitle>
           <ion-card-content *ngIf="produkTerlaris">
             <ion-img id="product-image" [src]="produkTerlaris.url"></ion-img>
             <div id="product-text">
