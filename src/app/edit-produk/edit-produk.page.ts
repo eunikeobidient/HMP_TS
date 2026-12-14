@@ -66,7 +66,7 @@ export class EditProdukPage implements OnInit {
   }
 
   isInvalidNama(): boolean {
-    return this.isSubmitted && (this.produk.nama.trim().length < 3);
+    return this.isSubmitted && (!this.produk.nama || this.produk.nama.trim().length < 3);
   }
 
   isInvalidKategori(): boolean {
@@ -74,15 +74,15 @@ export class EditProdukPage implements OnInit {
   }
 
   isInvalidHargaBeli(): boolean {
-    return this.isSubmitted && this.produk.harga_beli <= 0;
+    return this.isSubmitted && (this.produk.harga_beli === null || this.produk.harga_beli === '' || Number(this.produk.harga_beli) <= 0);
   }
 
   isInvalidHargaJual(): boolean {
-    return this.isSubmitted && this.produk.harga_jual <= 0;
+    return this.isSubmitted && (this.produk.harga_jual === null || this.produk.harga_jual === '' || Number(this.produk.harga_jual) <= 0);
   }
 
   isInvalidStock(): boolean {
-    return this.isSubmitted && this.produk.stok < 0;
+    return this.isSubmitted && (this.produk.stok === null || this.produk.stok === '' || Number(this.produk.stok) < 0);
   }
 
   isFormValid(): boolean {
@@ -105,7 +105,7 @@ export class EditProdukPage implements OnInit {
       this.sedangMenyimpan = true;
 
       if (this.imageType == 'Camera') {
-        const namaFile = this.produk.nama + "_" + new Date().getTime();
+        const namaFile = this.produk.nama.trim().toLowerCase().replace(/[^a-zA-Z0-9]+/g, '_') + "_" + Date.now();
         this.produk.url = "https://ubaya.fun/hybrid/160424019/simobile/images/" + namaFile + ".png";
         this.produkService.uploadImage(namaFile, this.base64).subscribe(
           (response: any) => {
@@ -141,14 +141,14 @@ export class EditProdukPage implements OnInit {
     ).subscribe(
       (response: any) => {
         if (response.result === 'success') {
-          this.produkService.editStok(this.produk.id, this.cabangTokoId, this.produk.stok).subscribe(
-            (response: any) => {
+          this.produkService.editStok(Number(this.produk.id), this.cabangTokoId, Number(this.produk.stok)).subscribe(
+            (response2: any) => {
               this.sedangMenyimpan = false;
-              if (response.result === 'success') {
+              if (response2.result === 'success') {
                 this.showAlert = true;
               }
               else {
-                alert(response.message);
+                alert(response2.message);
               }
               this.cdr.markForCheck();
             },
@@ -199,22 +199,24 @@ export class EditProdukPage implements OnInit {
   async checkAndCapture() {
     try {
       const status = await Camera.checkPermissions();
-
       if (status.camera === 'denied') {
         this.handleCameraDenied();
         return;
       }
-
       await this.captureImage();
       this.cdr.markForCheck();
-    } catch (error) {
-      // Terjadi saat user menekan Block pada izin kamera atau menutup kamera tanpa mengambil foto
-      alert('Foto tidak berhasil diambil. Pastikan izin kamera sudah diberikan.');
+    } catch (error: any) {
+      const msg = (error?.message || '').toLowerCase();
+      if (msg.includes('denied') || msg.includes('permission') || msg.includes('notallowed')) {
+        this.handleCameraDenied();
+      } else {
+        alert('Foto tidak berhasil diambil. Pastikan izin kamera sudah diberikan.');
+      }
     }
   }
 
   handleCameraDenied() {
-    alert('Camera access is blocked. Please enable camera permissions in your browser address bar settings.');
+    alert('Akses kamera diblokir. Harap aktifkan izin kamera melalui pengaturan di browser Anda.');
   }
 
 }

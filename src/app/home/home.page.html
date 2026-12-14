@@ -18,6 +18,9 @@
 
   <div class="status-box" *ngIf="sedangMemuat">Memuat data...</div>
   <div class="status-box status-error" *ngIf="pesanError !== ''">{{ pesanError }}</div>
+  <div class="status-box status-error" *ngIf="sedangOffline">
+    Mode offline: menampilkan data terakhir yang tersimpan.
+  </div>
 
   <div id="profile">
     <ion-list>
@@ -27,7 +30,7 @@
             src="https://images.rawpixel.com/image_png_800/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDIzLTAxL3JtNjA5LXNvbGlkaWNvbi13LTAwMi1wLnBuZw.png"></ion-img>
         </ion-avatar>
         <ion-label>
-          <h2>Bu Mami</h2>
+          <h2>{{ namaUser }}</h2>
           <p>Toko Makmur Jaya</p>
         </ion-label>
       </ion-item>

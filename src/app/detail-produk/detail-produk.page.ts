@@ -1,6 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Produk_Temp, ProdukService } from '../produk.service';
+import { KeranjangService } from '../keranjang.service'
 
 @Component({
   selector: 'app-detail-produk',
@@ -31,7 +32,7 @@ export class DetailProdukPage implements OnInit {
   ];
 
   constructor(private route: ActivatedRoute, private router: Router, private produkService: ProdukService,
-    private cdr: ChangeDetectorRef) { }
+    private cdr: ChangeDetectorRef, private keranjangService: KeranjangService) { }
 
   ngOnInit() {
     this.route.params.subscribe(params => {
@@ -80,7 +81,8 @@ export class DetailProdukPage implements OnInit {
       (response: any) => {
         if (response.result === 'success') {
           this.cdr.markForCheck();
-          alert("Success");
+          this.keranjangService.hapusItem(this.produkId);
+          alert("Produk berhasil dihapus");
           this.router.navigate(['/list-produk']);
         }
         else {
