@@ -36,7 +36,9 @@ export class AppComponent {
   }
 
   logout() {
-    this.authService.doLogout();
-    this.router.navigate(['/login'], { replaceUrl: true });
+    setTimeout(() => {
+      this.authService.doLogout();
+      window.location.replace('/login');
+    }, 300);
   }
 }
