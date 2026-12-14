@@ -69,6 +69,9 @@ export class SplashScreenPage implements OnInit {
     if(localStorage.getItem("app_username") && localStorage.getItem("app_fullname")){
       Auth.isLoggedIn = true;
       this.router.navigate(['/home'], { replaceUrl: true });
+    } else if(!navigator.onLine) {
+      Auth.isLoggedIn = false;
+      this.router.navigate(['/offline'], { replaceUrl: true });
     } else{
       Auth.isLoggedIn = false;
       this.router.navigate(['/login'], { replaceUrl: true })

@@ -1,0 +1,27 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-title>Mode Offline</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding ion-text-center">
+  <div style="margin-top: 20vh;">
+    <ion-icon name="cloud-offline-outline" color="medium" style="font-size: 72px;"></ion-icon>
+    <h2><strong>Anda Sedang Offline</strong></h2>
+    <p>
+      Koneksi internet tidak tersedia. Beberapa fitur seperti login, transaksi baru, dan ubah data memerlukan koneksi internet.
+    </p>
+
+    <p *ngIf="pesanStatus !== ''" style="color: var(--ion-color-danger); font-size: 14px;">
+      {{ pesanStatus }}
+    </p>
+
+    <ion-button expand="block" color="primary" (click)="cobaLagi()" style="margin-top: 20px;">
+      Coba Lagi
+    </ion-button>
+
+    <ion-button *ngIf="sudahLogin" expand="block" fill="outline" color="primary" (click)="bukaProdukOffline()">
+      Lihat Daftar Produk Tersimpan
+    </ion-button>
+  </div>
+</ion-content>

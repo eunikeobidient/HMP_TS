@@ -22,7 +22,7 @@ export class AppComponent {
       if (event instanceof NavigationEnd) {
         const url = event.urlAfterRedirects
         const sudahLogin = this.authService.cekStatusLogin()
-        const halamanBebas = url.startsWith('/splash-screen') || url.startsWith('/login') || url.startsWith('/peta-cabang');
+        const halamanBebas = url.startsWith('/splash-screen') || url.startsWith('/login') || url.startsWith('/peta-cabang') || url.startsWith('/offline');
 
         if (!sudahLogin && !halamanBebas) {
           this.router.navigate(['/login'], { replaceUrl: true });

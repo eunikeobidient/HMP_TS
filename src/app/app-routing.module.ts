@@ -62,7 +62,11 @@ const routes: Routes = [
   {
     path: 'peta-cabang',
     loadChildren: () => import('./peta-cabang/peta-cabang.module').then( m => m.PetaCabangPageModule)
+  },  {
+    path: 'offline',
+    loadChildren: () => import('./offline/offline.module').then( m => m.OfflinePageModule)
   },
+
 ];
 
 @NgModule({
