@@ -112,4 +112,8 @@
       {{ hitungTotalKeranjang() }}
     </ion-badge>
   </ion-fab>
+
+  <ion-alert *ngIf="showPopup" [isOpen]="showPopup" [header]="popupHeader" [message]="popupMessage"
+    [buttons]="alertButtons" (didDismiss)="showPopup = false">
+  </ion-alert>
 </ion-content>

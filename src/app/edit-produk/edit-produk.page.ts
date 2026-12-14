@@ -1,6 +1,5 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ProdukService } from '../produk.service';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 
@@ -17,17 +16,43 @@ export class EditProdukPage implements OnInit {
   toko: any = {};
 
   isSubmitted = false;
-  showAlert = false;
-  public alertButtons = ['OK'];
-
   sedangMemuat: boolean = false;
   sedangMenyimpan: boolean = false;
   pesanError: string = "";
 
-  base64: any
-  imageType: string = 'URL'
+  showPopup: boolean = false;
+  popupHeader: string = '';
+  popupMessage: string = '';
+  isSuksesSimpan: boolean = false;
+  public alertButtons = ['OK'];
 
-  constructor(private route: ActivatedRoute, private router: Router, private produkService: ProdukService, private cdr: ChangeDetectorRef) { }
+  base64: any;
+  imageType: string = 'URL';
+
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    private produkService: ProdukService,
+    private cdr: ChangeDetectorRef
+  ) { }
+
+  tampilkanPopup(header: string, message: string, suksesSimpan: boolean = false) {
+    this.popupHeader = header;
+    this.popupMessage = message;
+    this.isSuksesSimpan = suksesSimpan;
+    this.showPopup = true;
+    this.cdr.markForCheck();
+  }
+
+  onPopupDismiss() {
+    this.showPopup = false;
+    if (this.isSuksesSimpan) {
+      this.isSuksesSimpan = false;
+      this.isSubmitted = false;
+      this.router.navigate(['/list-produk']);
+    }
+  }
+
   ngOnInit() {
     this.route.params.subscribe(params => {
       this.produkId = Number(params['produkId']);
@@ -44,12 +69,12 @@ export class EditProdukPage implements OnInit {
           }
           this.cdr.markForCheck();
         },
-        (error) => {
+        () => {
           this.sedangMemuat = false;
           this.pesanError = "Gagal memuat data produk. Periksa koneksi internet Anda.";
           this.cdr.markForCheck();
         }
-      )
+      );
       this.produkService.getTokoById(this.cabangTokoId).subscribe(
         (data) => {
           if (data.result !== 'error') {
@@ -57,11 +82,11 @@ export class EditProdukPage implements OnInit {
           }
           this.cdr.markForCheck();
         },
-        (error) => {
+        () => {
           this.pesanError = "Gagal memuat data cabang. Periksa koneksi internet Anda.";
           this.cdr.markForCheck();
         }
-      )
+      );
     });
   }
 
@@ -98,7 +123,7 @@ export class EditProdukPage implements OnInit {
 
     if (this.isFormValid()) {
       if (this.imageType == 'Camera' && !this.base64) {
-        alert('Silakan ambil foto terlebih dahulu.');
+        this.tampilkanPopup('Peringatan', 'Silakan ambil foto terlebih dahulu.');
         return;
       }
 
@@ -110,21 +135,17 @@ export class EditProdukPage implements OnInit {
         this.produkService.uploadImage(namaFile, this.base64).subscribe(
           (response: any) => {
             if (response.result === 'success') {
-              alert("photo uploaded");
               this.updateProdukKeDatabase();
-            }
-            else {
-              alert('Gagal mengunggah foto, silakan coba lagi.');
+            } else {
               this.sedangMenyimpan = false;
-              this.cdr.markForCheck();
+              this.tampilkanPopup('Gagal Unggah', 'Gagal mengunggah foto, silakan coba lagi.');
             }
           },
-          (error) => {
+          () => {
             this.gagalTerhubung();
           }
-        )
-      }
-      else {
+        );
+      } else {
         this.updateProdukKeDatabase();
       }
     }
@@ -132,11 +153,11 @@ export class EditProdukPage implements OnInit {
 
   updateProdukKeDatabase() {
     this.produkService.editProduk(
-      this.produk.id,
-      this.produk.nama,
+      Number(this.produk.id),
+      this.produk.nama.trim(),
       this.produk.kategori,
-      this.produk.harga_beli,
-      this.produk.harga_jual,
+      Number(this.produk.harga_beli),
+      Number(this.produk.harga_jual),
       this.produk.url || 'https://placehold.co/600x400/png'
     ).subscribe(
       (response: any) => {
@@ -145,41 +166,29 @@ export class EditProdukPage implements OnInit {
             (response2: any) => {
               this.sedangMenyimpan = false;
               if (response2.result === 'success') {
-                this.showAlert = true;
+                this.tampilkanPopup('Simpan Produk', 'Produk berhasil diperbarui!', true);
+              } else {
+                this.tampilkanPopup('Gagal Menyimpan', response2.message);
               }
-              else {
-                alert(response2.message);
-              }
-              this.cdr.markForCheck();
             },
-            (error) => {
+            () => {
               this.gagalTerhubung();
             }
-          )
-        }
-        else {
+          );
+        } else {
           this.sedangMenyimpan = false;
-          alert(response.message);
-          this.cdr.markForCheck();
+          this.tampilkanPopup('Gagal Menyimpan', response.message);
         }
       },
-      (error) => {
+      () => {
         this.gagalTerhubung();
       }
-    )
+    );
   }
 
-  // Jika saat pemanggilan API gagal karena tidak ada koneksi
   gagalTerhubung() {
     this.sedangMenyimpan = false;
-    alert("Gagal terhubung ke server. Periksa koneksi internet Anda.");
-    this.cdr.markForCheck();
-  }
-
-  onAlertDismiss() {
-    this.showAlert = false;
-    this.isSubmitted = false;
-    this.router.navigate(['/list-produk']);
+    this.tampilkanPopup('Koneksi Terputus', 'Gagal terhubung ke server. Periksa koneksi internet Anda.');
   }
 
   cabangToko(nama_toko: string = "") {
@@ -192,31 +201,38 @@ export class EditProdukPage implements OnInit {
       resultType: CameraResultType.Base64,
       source: CameraSource.Camera,
     });
-    const base64Image = 'data:image/png;base64,' + image.base64String;
-    this.base64 = base64Image;
+    this.base64 = 'data:image/png;base64,' + image.base64String;
   }
 
   async checkAndCapture() {
     try {
-      const status = await Camera.checkPermissions();
+      let status = await Camera.checkPermissions();
+
+      if (status.camera !== 'granted') {
+        status = await Camera.requestPermissions({ permissions: ['camera'] });
+      }
+
       if (status.camera === 'denied') {
         this.handleCameraDenied();
         return;
       }
+
       await this.captureImage();
       this.cdr.markForCheck();
-    } catch (error: any) {
+    } catch(error: any){
       const msg = (error?.message || '').toLowerCase();
       if (msg.includes('denied') || msg.includes('permission') || msg.includes('notallowed')) {
         this.handleCameraDenied();
       } else {
-        alert('Foto tidak berhasil diambil. Pastikan izin kamera sudah diberikan.');
+        this.tampilkanPopup('Kamera Dibatalkan', 'Foto tidak berhasil diambil atau akses kamera dibatalkan.');
       }
     }
   }
 
   handleCameraDenied() {
-    alert('Akses kamera diblokir. Harap aktifkan izin kamera melalui pengaturan di browser Anda.');
+    this.tampilkanPopup(
+      'Izin Kamera Diblokir',
+      'Akses kamera diblokir oleh browser. Silakan tekan ikon gembok/pengaturan di bilah alamat browser dan pilih Izinkan (Allow) untuk Kamera.'
+    );
   }
-
 }

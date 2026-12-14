@@ -44,7 +44,7 @@
         </ion-row>
         <ion-row>
           <ion-col><ion-card-subtitle class="property-label">Cabang</ion-card-subtitle></ion-col>
-          <ion-col><ion-card-subtitle class="value-label">: {{cabangToko(toko.nama)}}</ion-card-subtitle></ion-col>
+          <ion-col><ion-card-subtitle class="value-label">: {{toko.nama}}</ion-card-subtitle></ion-col>
         </ion-row>
       </ion-grid>
       <ion-button class="btn-bottom" color="success" routerLink="/edit-produk/{{produk.id}}/{{cabangTokoId}}">
@@ -53,8 +53,12 @@
       <ion-button class="btn-bottom" color="danger" (click)="showAlertHapus()">
         <ion-label class="btn-label">Hapus</ion-label>
       </ion-button>
-      <ion-alert [isOpen]="showAlert" header="Hapus Produk" message="Yakin ingin menghapus produk ini?"
+      <<ion-alert *ngIf="showAlert" [isOpen]="showAlert" header="Hapus Produk" message="Yakin ingin menghapus produk ini?"
         [buttons]="alertButtons" (didDismiss)="onAlertDismiss()">
+      </ion-alert>
+
+      <ion-alert *ngIf="showPopup" [isOpen]="showPopup" [header]="popupHeader" [message]="popupMessage"
+        [buttons]="popupButtons" (didDismiss)="onPopupDismiss()">
       </ion-alert>
     </ion-card-content>
   </ion-card>

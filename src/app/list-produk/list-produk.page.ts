@@ -24,6 +24,11 @@ export class ListProdukPage implements DoCheck {
   sedangOffline: boolean = false;
   timerSubscription: Subscription | undefined;
 
+  showPopup: boolean = false;
+  popupHeader: string = '';
+  popupMessage: string = '';
+  public alertButtons = ['OK'];
+
   constructor(private produkService: ProdukService, private keranjangService: KeranjangService,
     private dexie: Dexieservice, private animationCtrl: AnimationController, private cdr: ChangeDetectorRef) { }
 
@@ -42,6 +47,13 @@ export class ListProdukPage implements DoCheck {
       this.totalKeranjangSebelumnya = totalSekarang;
       this.animasiTuing()
     }
+  }
+
+  tampilkanPopup(header: string, message: string) {
+    this.popupHeader = header;
+    this.popupMessage = message;
+    this.showPopup = true;
+    this.cdr.markForCheck();
   }
 
   animasiTuing() {
@@ -111,11 +123,10 @@ export class ListProdukPage implements DoCheck {
   }
 
   // Dipanggil saat cabang diganti. 1 keranjang cm boleh berisi produk dari 1 cabang tsb
-  gantiCabang() {
-    if (this.keranjangService.hitungTotalJenisItem() > 0 &&
-      this.keranjangService.getTokoId() != Number(this.cabangTokoId)) {
+gantiCabang() {
+    if (this.keranjangService.hitungTotalJenisItem() > 0 && this.keranjangService.getTokoId() != Number(this.cabangTokoId)) {
       this.keranjangService.kosongkanKeranjang();
-      alert("Cabang diganti. Keranjang dikosongkan karena berisi produk dari cabang lain.");
+      this.tampilkanPopup('Cabang Diganti', 'Keranjang dikosongkan karena berisi produk dari cabang lain.');
     }
     this.muatProduk();
   }

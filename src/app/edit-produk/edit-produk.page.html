@@ -82,20 +82,19 @@
 
   </ion-list>
 
-  <div class="action-buttons">
+<div class="action-buttons">
     <ion-button expand="block" color="success" (click)="simpanProduk()" class="submit-btn"
       [disabled]="sedangMenyimpan || sedangMemuat || pesanError !== ''">
       <span *ngIf="!sedangMenyimpan">Simpan Produk</span>
       <span *ngIf="sedangMenyimpan">Menyimpan...</span>
     </ion-button>
 
-    <ion-alert [isOpen]="showAlert" header="Simpan Produk" message="Produk berhasil ditambahkan!"
-      [buttons]="alertButtons" (didDismiss)="onAlertDismiss()">
+    <ion-alert *ngIf="showPopup" [isOpen]="showPopup" [header]="popupHeader" [message]="popupMessage"
+      [buttons]="alertButtons" (didDismiss)="onPopupDismiss()">
     </ion-alert>
 
     <ion-button expand="block" color="medium" fill="clear" routerLink="/detail-produk/{{produkId}}/{{cabangTokoId}}">
       Batal
     </ion-button>
   </div>
-
 </ion-content>

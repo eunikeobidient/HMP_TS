@@ -21,13 +21,33 @@ export class TambahProdukPage implements OnInit {
   };
 
   isSubmitted = false;
-  showAlert = false;
   sedangMenyimpan: boolean = false;
+  
+  showPopup: boolean = false;
+  popupHeader: string = "";
+  popupMessage: string = "";
+  isSuksesSimpan: boolean = false;
   public alertButtons = ['OK'];
 
   base64: any
   imageType: string = 'URL'
 
+  tampilkanPopup(header: string, message: string, suksesSimpan: boolean = false){
+    this.popupHeader = header;
+    this.popupMessage = message;
+    this.isSuksesSimpan = suksesSimpan;
+    this.showPopup = true;
+    this.cdr.markForCheck;
+  }
+
+  onPopupDismiss(){
+    this.showPopup = false;
+    if(this.isSuksesSimpan){
+      this.isSuksesSimpan = false;
+      this.isSubmitted = false;
+      this.router.navigate(['/list-produk']);
+    }
+  }
 
   constructor(
     private produkService: ProdukService,
@@ -66,7 +86,7 @@ export class TambahProdukPage implements OnInit {
 
     if (this.isFormValid()) {
       if (this.imageType == 'Camera' && !this.base64) {
-        alert('Silakan ambil foto terlebih dahulu.');
+        this.tampilkanPopup('Peringatan', 'Silakan ambil foto terlebih dahulu.');
         return;
       }
 
@@ -77,12 +97,11 @@ export class TambahProdukPage implements OnInit {
         this.produkService.uploadImage(this.produkBaru.nama, this.base64).subscribe(
           (response: any) => {
             if (response.result === 'success') {
-              alert("photo uploaded");
               this.tambahProdukkeDatabase();
             }
             else {
-              alert('Gagal mengunggah foto, silakan coba lagi.');
               this.sedangMenyimpan = false;
+              this.tampilkanPopup('Gagal Unggah', 'Gagal mengunggah foto, silakan coba lagi.');
               this.cdr.markForCheck();
             }
           },
@@ -108,15 +127,15 @@ export class TambahProdukPage implements OnInit {
       (response: any) => {
         this.sedangMenyimpan = false;
         if (response.result === 'success') {
-          this.showAlert = true;
           this.clearPages();
+          this.tampilkanPopup('Simpan Produk', 'Produk berhasil ditambahkan!', true);
         }
         else {
-          alert(response.message)
+          this.tampilkanPopup('Gagal Menyimpan', response.message);
         }
         this.cdr.markForCheck();
       },
-      (error) => {
+      () => {
         this.gagalTerhubung();
       }
     );
@@ -125,7 +144,7 @@ export class TambahProdukPage implements OnInit {
   // Jika saat pemanggilan API gagal karena tidak ada koneksi
   gagalTerhubung() {
     this.sedangMenyimpan = false;
-    alert("Gagal terhubung ke server. Periksa koneksi internet Anda.");
+    this.tampilkanPopup('Koneksi Terputus', 'Gagal terhubung ke server. Periksa koneksi internet Anda.');
     this.cdr.markForCheck();
   }
 
@@ -140,13 +159,7 @@ export class TambahProdukPage implements OnInit {
     };
   }
 
-  onAlertDismiss() {
-    this.showAlert = false;
-    this.isSubmitted = false;
-    this.router.navigate(['/list-produk']);
-  }
-
-  batal() {
+  batal(){
     this.router.navigate(['/list-produk']);
   }
 
@@ -162,7 +175,11 @@ export class TambahProdukPage implements OnInit {
 
   async checkAndCapture() {
     try {
-      const status = await Camera.checkPermissions();
+      let status = await Camera.checkPermissions();
+
+      if (status.camera !== 'granted') {
+        status = await Camera.requestPermissions({ permissions: ['camera'] });
+      }
 
       if (status.camera === 'denied') {
         this.handleCameraDenied();
@@ -171,14 +188,21 @@ export class TambahProdukPage implements OnInit {
 
       await this.captureImage();
       this.cdr.markForCheck();
-    } catch (error) {
-      // Terjadi saat user menekan Block pada izin kamera atau menutup kamera tanpa mengambil foto
-      alert('Foto tidak berhasil diambil. Pastikan izin kamera sudah diberikan.');
+    } catch(error: any){
+      const msg = (error?.message || '').toLowerCase();
+      if (msg.includes('denied') || msg.includes('permission') || msg.includes('notallowed')) {
+        this.handleCameraDenied();
+      } else {
+        this.tampilkanPopup('Kamera Dibatalkan', 'Foto tidak berhasil diambil atau akses kamera dibatalkan.');
+      }
     }
   }
 
   handleCameraDenied() {
-    alert('Akses kamera diblokir. Harap aktifkan izin kamera melalui pengaturan di browser Anda.');
+    this.tampilkanPopup(
+      'Izin Kamera Diblokir',
+      'Akses kamera diblokir oleh browser. Silakan tekan ikon gembok/pengaturan di bilah alamat browser dan pilih Izinkan (Allow) untuk Kamera.'
+    );
   }
 
 }

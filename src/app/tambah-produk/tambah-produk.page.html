@@ -74,8 +74,8 @@
       <span *ngIf="sedangMenyimpan">Menyimpan...</span>
     </ion-button>
 
-    <ion-alert [isOpen]="showAlert" header="Simpan Produk" message="Produk berhasil ditambahkan!"
-      [buttons]="alertButtons" (didDismiss)="onAlertDismiss()">
+    <ion-alert *ngIf="showPopup" [isOpen]="showPopup" [header]="popupHeader" [message]="popupMessage"
+      [buttons]="alertButtons" (didDismiss)="onPopupDismiss()">
     </ion-alert>
 
     <ion-button expand="block" color="medium" fill="clear" (click)="batal()">

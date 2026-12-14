@@ -1,4 +1,4 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ItemKeranjang, KeranjangService } from '../keranjang.service';
 import { ProdukService } from '../produk.service';
@@ -10,15 +10,18 @@ import { TransaksiService } from '../transaksi.service';
   styleUrls: ['./keranjang.page.scss'],
   standalone: false,
 })
-
-export class KeranjangPage {
+export class KeranjangPage implements OnInit {
   cabangTokoId: number = 0;
   keranjangItem: ItemKeranjang[] = [];
   jenisPembayaran: string = 'Tunai';
   customerName = "";
   keranjangKosong: boolean = false;
-  namaKosong: boolean = false;
   sedangProses: boolean = false;
+
+  showPopup: boolean = false;
+  popupHeader: string = '';
+  popupSubHeader: string = '';
+  popupMessage: string = '';
   public alertButtons = ['OK'];
 
   currentDate = new Date();
@@ -32,10 +35,23 @@ export class KeranjangPage {
     private cdr: ChangeDetectorRef
   ) { }
 
+  tampilkanPopup(header: string, message: string, subHeader: string = '') {
+    this.popupHeader = header;
+    this.popupSubHeader = subHeader;
+    this.popupMessage = message;
+    this.showPopup = true;
+    this.cdr.markForCheck();
+  }
+
   ngOnInit() {
     this.route.params.subscribe(
-      params => { this.cabangTokoId = Number(params['tokoId']); }
-    )
+      params => {
+        this.cabangTokoId = Number(params['tokoId']);
+        if (!this.cabangTokoId && this.keranjang.listKeranjang.length > 0) {
+          this.cabangTokoId = this.keranjang.getTokoId();
+        }
+      }
+    );
     this.keranjangItem = this.keranjang.listKeranjang;
   }
 
@@ -63,7 +79,7 @@ export class KeranjangPage {
     this.customerName = this.customerName.trim();
 
     if (this.customerName == "") {
-      this.namaKosong = true;
+      this.tampilkanPopup('KESALAHAN', 'Mohon lengkapi nama customer sebelum melanjutkan.', 'Nama Masih Kosong!');
       return;
     }
 
@@ -82,9 +98,8 @@ export class KeranjangPage {
     this.transaksiService.hitungJumlahTransaksiHariIni(this.cabangTokoId).subscribe(
       (data: any) => {
         if (data.result === 'error') {
-          alert(data.message);
           this.sedangProses = false;
-          this.cdr.markForCheck();
+          this.tampilkanPopup('Transaksi Gagal', data.message);
           return;
         }
 
@@ -98,31 +113,30 @@ export class KeranjangPage {
 
         this.simpanTransaksi(nota, tanggal, bulan, tahun);
       },
-      (error) => {
+      () => {
         this.gagalTerhubung();
       }
     );
   }
 
   simpanTransaksi(nota: string, tanggal: number, bulan: number, tahun: number) {
-    this.transaksiService.tambahTransaksi(nota, this.cabangTokoId,
+    this.transaksiService.tambahTransaksi(
+      nota, this.cabangTokoId,
       tanggal, this.customerName, bulan, tahun, this.getTotalHarga(),
       this.jenisPembayaran
     ).subscribe(
       (response: any) => {
         if (response.result === 'success') {
           this.simpanDetailTransaksi(nota);
-        }
-        else {
-          alert(response.message);
+        } else {
           this.sedangProses = false;
-          this.cdr.markForCheck();
+          this.tampilkanPopup('Transaksi Gagal', response.message);
         }
       },
-      (error) => {
+      () => {
         this.gagalTerhubung();
       }
-    )
+    );
   }
 
   simpanDetailTransaksi(nota: string) {
@@ -133,36 +147,34 @@ export class KeranjangPage {
       this.produkService.kurangiStok(item.produkId, item.tokoId, item.qty).subscribe(
         (response: any) => {
           if (response.result === 'success') {
-            this.transaksiService.tambahProdukTransaksi(nota, item.tokoId, item.produkId,
-              item.qty, item.harga_jual * item.qty).subscribe(
-                (response2: any) => {
-                  if (response2.result === 'success') {
-                    jumlahSelesai++;
-                    if (jumlahSelesai === jumlahItem) {
-                      this.selesaiTransaksi(nota);
-                    }
+            this.transaksiService.tambahProdukTransaksi(
+              nota, item.tokoId, item.produkId,
+              item.qty, item.harga_jual * item.qty
+            ).subscribe(
+              (response2: any) => {
+                if (response2.result === 'success') {
+                  jumlahSelesai++;
+                  if (jumlahSelesai === jumlahItem) {
+                    this.selesaiTransaksi(nota);
                   }
-                  else {
-                    alert(response2.message);
-                    this.sedangProses = false;
-                    this.cdr.markForCheck();
-                  }
-                },
-                (error) => {
-                  this.gagalTerhubung();
+                } else {
+                  this.sedangProses = false;
+                  this.tampilkanPopup('Transaksi Gagal', response2.message);
                 }
-              )
-          }
-          else {
-            alert(response.message);
+              },
+              () => {
+                this.gagalTerhubung();
+              }
+            );
+          } else {
             this.sedangProses = false;
-            this.cdr.markForCheck();
+            this.tampilkanPopup('Transaksi Gagal', response.message);
           }
         },
-        (error) => {
+        () => {
           this.gagalTerhubung();
         }
-      )
+      );
     }
   }
 
@@ -175,11 +187,9 @@ export class KeranjangPage {
     this.router.navigate(['/detail-transaksi', nota]);
   }
 
-  // Jika saat pemanggilan API gagal karena tidak ada koneksi
   gagalTerhubung() {
     this.sedangProses = false;
-    alert("Gagal terhubung ke server. Periksa koneksi internet Anda.");
-    this.cdr.markForCheck();
+    this.tampilkanPopup('Koneksi Terputus', 'Gagal terhubung ke server. Periksa koneksi internet Anda.');
   }
 
   hapusCustomerName() {

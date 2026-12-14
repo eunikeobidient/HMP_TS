@@ -26,8 +26,8 @@
 
     <div class="status-box status-error" *ngIf="pesanError !== ''">{{ pesanError }}</div>
 
-    <ion-alert [isOpen]="loginGagal" (didDismiss)="loginGagal = false" header="KESALAHAN" subHeader="Gagal Login"
-      message="Username atau password salah" [buttons]="alertButtons">
+    <ion-alert *ngIf="loginGagal" [isOpen]="loginGagal" (didDismiss)="loginGagal = false" header="KESALAHAN"
+      subHeader="Gagal Login" message="Username atau password salah" [buttons]="alertButtons">
     </ion-alert>
   </div>
 </ion-content>

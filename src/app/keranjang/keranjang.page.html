@@ -79,8 +79,8 @@
       Konfirmasi Transaksi
     </ion-button>
 
-    <ion-alert [isOpen]="namaKosong" (didDismiss)="namaKosong = false" header="KESALAHAN" subHeader="Nama Masih Kosong!"
-      message="Mohon lengkapi nama customer sebelum melanjutkan." [buttons]="alertButtons">
+    <ion-alert *ngIf="showPopup" [isOpen]="showPopup" [header]="popupHeader" [subHeader]="popupSubHeader"
+      [message]="popupMessage" [buttons]="alertButtons" (didDismiss)="showPopup = false">
     </ion-alert>
   </div>
 </ion-footer>
