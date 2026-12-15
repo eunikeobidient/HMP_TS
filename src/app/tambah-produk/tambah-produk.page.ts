@@ -168,29 +168,13 @@ export class TambahProdukPage implements OnInit {
   }
 
   async captureImage() {
-    const image = await Camera.getPhoto({
-      quality: 50,
-      resultType: CameraResultType.Base64,
-      source: CameraSource.Camera,
-    });
-    this.base64 = 'data:image/png;base64,' + image.base64String;
-  }
-
-  async checkAndCapture() {
     try {
-      let status = await Camera.checkPermissions();
-
-      if (status.camera !== 'granted') {
-        status = await Camera.requestPermissions({ permissions: ['camera'] });
-      }
-
-      if (status.camera === 'denied') {
-        this.handleCameraDenied();
-        return;
-      }
-
-      await this.captureImage();
-      this.cdr.markForCheck();
+      const image = await Camera.getPhoto({
+        quality: 50,
+        resultType: CameraResultType.Base64,
+        source: CameraSource.Camera,
+      });
+      this.base64 = 'data:image/png;base64,' + image.base64String;
     } catch (error: any) {
       const msg = (error?.message || '').toLowerCase();
       if (msg.includes('denied') || msg.includes('permission') || msg.includes('notallowed')) {
