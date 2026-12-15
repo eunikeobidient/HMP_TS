@@ -1,6 +1,6 @@
 {
-  "name": "app",
-  "short_name": "app",
+  "name": "SIMOBILE TS",
+  "short_name": "SIMOBILE TS",
   "display": "standalone",
   "scope": "./",
   "start_url": "./",
