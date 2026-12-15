@@ -2,6 +2,7 @@ import { Component, ChangeDetectorRef } from '@angular/core';
 import * as L from 'leaflet';
 import { ProdukService } from '../produk.service';
 import { Dexieservice } from '../dexieservice';
+import { Auth } from '../auth';
 
 @Component({
   selector: 'app-peta-cabang',
@@ -18,6 +19,7 @@ export class PetaCabangPage {
   constructor(
     private produkService: ProdukService,
     private dexie: Dexieservice,
+    private authService: Auth,
     private cdr: ChangeDetectorRef
   ) { }
 
@@ -31,6 +33,12 @@ export class PetaCabangPage {
 
   muatToko() {
     this.pesanError = "";
+
+    if (this.authService.cekOffline()) {
+      this.muatTokoDariCache();
+      return;
+    }
+
     this.produkService.tokoList().subscribe(
       (data) => {
         if (data.result === 'error') {
@@ -47,21 +55,25 @@ export class PetaCabangPage {
         }
         this.cdr.markForCheck();
       },
-      async () => {
-        const cacheToko = await this.dexie.ambilCache("toko");
-        if (cacheToko && cacheToko.length > 0) {
-          this.listToko = cacheToko.map((t: any) => ({
-            ...t,
-            latitude: Number(t.latitude),
-            longitude: Number(t.longitude)
-          }));
-          this.initializeMap();
-        } else {
-          this.pesanError = "Gagal memuat data cabang.";
-        }
-        this.cdr.markForCheck();
+      () => {
+        this.muatTokoDariCache();
       }
     );
+  }
+
+  async muatTokoDariCache() {
+    const cacheToko = await this.dexie.ambilCache("toko");
+    if (cacheToko && cacheToko.length > 0) {
+      this.listToko = cacheToko.map((t: any) => ({
+        ...t,
+        latitude: Number(t.latitude),
+        longitude: Number(t.longitude)
+      }));
+      this.initializeMap();
+    } else {
+      this.pesanError = "Gagal memuat data cabang.";
+    }
+    this.cdr.markForCheck();
   }
 
   initializeMap() {

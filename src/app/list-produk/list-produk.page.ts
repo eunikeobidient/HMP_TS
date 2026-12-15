@@ -3,6 +3,7 @@ import { ProdukService, Produk_Temp } from '../produk.service';
 import { KeranjangService } from '../keranjang.service';
 import { AnimationController } from '@ionic/angular';
 import { Dexieservice } from '../dexieservice';
+import { Auth } from '../auth';
 import { interval, Subscription } from 'rxjs';
 
 @Component({
@@ -20,7 +21,7 @@ export class ListProdukPage implements OnInit, DoCheck {
   cabangTokoId: number = 1;
   sedangMemuat: boolean = false;
   pesanError: string = "";
-  sedangOffline: boolean = false;
+  perluSinkronisasi: boolean = false;
   timerSubscription: Subscription | undefined;
 
   showPopup: boolean = false;
@@ -30,10 +31,15 @@ export class ListProdukPage implements OnInit, DoCheck {
 
   totalKeranjangSebelumnya: number = 0;
 
+  get isOffline(): boolean {
+    return this.authService.cekOffline();
+  }
+
   constructor(
     private produkService: ProdukService,
     private keranjangService: KeranjangService,
     private dexie: Dexieservice,
+    private authService: Auth,
     private animationCtrl: AnimationController,
     private cdr: ChangeDetectorRef
   ) { }
@@ -79,7 +85,7 @@ export class ListProdukPage implements OnInit, DoCheck {
     this.muatToko();
 
     this.timerSubscription = interval(5000).subscribe(() => {
-      if (this.sedangOffline) {
+      if (this.perluSinkronisasi && !this.authService.cekOffline()) {
         this.muatProduk();
         this.muatToko();
       }
@@ -93,6 +99,11 @@ export class ListProdukPage implements OnInit, DoCheck {
   }
 
   muatToko() {
+    if (this.authService.cekOffline()) {
+      this.muatTokoDariCache();
+      return;
+    }
+
     this.produkService.tokoList().subscribe(
       (data) => {
         if (data.result === 'error') {
@@ -138,13 +149,18 @@ export class ListProdukPage implements OnInit, DoCheck {
   }
 
   muatProduk() {
+    if (this.authService.cekOffline()) {
+      this.muatProdukDariCache();
+      return;
+    }
+
     const idCabang = Number(this.cabangTokoId);
     this.sedangMemuat = true;
     this.pesanError = "";
     this.produkService.produkList(idCabang).subscribe(
       (data) => {
         this.sedangMemuat = false;
-        this.sedangOffline = false;
+        this.perluSinkronisasi = false;
         if (data.result === 'error') {
           this.listProduk = [];
         } else {
@@ -173,8 +189,9 @@ export class ListProdukPage implements OnInit, DoCheck {
     const idCabang = Number(this.cabangTokoId);
     const data = await this.dexie.ambilCache("produk_" + idCabang);
     if (data) {
+      this.pesanError = "";
       this.listProduk = data;
-      this.sedangOffline = true;
+      this.perluSinkronisasi = true;
       this.terapkanFilter();
     } else {
       this.listProduk = [];

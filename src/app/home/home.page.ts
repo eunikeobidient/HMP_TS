@@ -2,6 +2,7 @@ import { Component, ChangeDetectorRef } from '@angular/core';
 import { ProdukService, Produk_Temp } from '../produk.service';
 import { TransaksiService, RiwayatTransaksi } from '../transaksi.service';
 import { Dexieservice } from '../dexieservice';
+import { Auth } from '../auth';
 
 @Component({
   selector: 'app-home',
@@ -21,15 +22,18 @@ export class HomePage {
   pesanError: string = "";
 
   namaUser: string = "Bu Marni";
-  sedangOffline: boolean = false;
-
   tanggalHariIniText: string = "";
+
+  get isOffline(): boolean {
+    return this.authService.cekOffline();
+  }
 
   constructor(
     private produkService: ProdukService,
     private transaksiService: TransaksiService,
     private cdr: ChangeDetectorRef,
-    private dexie: Dexieservice
+    private dexie: Dexieservice,
+    private authService: Auth
   ) { }
 
   ionViewWillEnter() {
@@ -41,6 +45,11 @@ export class HomePage {
   }
 
   muatToko() {
+    if (this.authService.cekOffline()) {
+      this.muatTokoDariCache();
+      return;
+    }
+
     this.produkService.tokoList().subscribe(
       (data) => {
         if (data.result !== "error") {
@@ -49,17 +58,26 @@ export class HomePage {
         }
         this.cdr.markForCheck();
       },
-      async () => {
-        const cacheToko = await this.dexie.ambilCache("toko");
-        if (cacheToko) {
-          this.listToko = cacheToko;
-          this.cdr.markForCheck();
-        }
+      () => {
+        this.muatTokoDariCache();
       }
     );
   }
 
+  async muatTokoDariCache() {
+    const cacheToko = await this.dexie.ambilCache("toko");
+    if (cacheToko) {
+      this.listToko = cacheToko;
+      this.cdr.markForCheck();
+    }
+  }
+
   muatData() {
+    if (this.authService.cekOffline()) {
+      this.muatDataDariCache();
+      return;
+    }
+
     const idCabang = Number(this.cabangTokoId);
     const idProdukQuery = idCabang === 0 ? 1 : idCabang;
 
@@ -68,7 +86,6 @@ export class HomePage {
 
     this.produkService.produkList(idProdukQuery).subscribe(
       (data) => {
-        this.sedangOffline = false;
         if (data.result === "error") {
           this.listProduk = [];
         } else {
@@ -110,7 +127,7 @@ export class HomePage {
     const cacheTransaksi = await this.dexie.ambilCache("riwayat_transaksi_" + idCabang);
 
     if (cacheProduk || cacheTransaksi) {
-      this.sedangOffline = true;
+      this.pesanError = "";
       this.listProduk = cacheProduk || [];
       this.jumlahProduk = this.listProduk.length;
       this.riwayatTransaksi = cacheTransaksi || [];

@@ -53,7 +53,7 @@
 
   <div class="status-box" *ngIf="sedangMemuat && produkTampil.length === 0">Memuat data...</div>
   <div class="status-box status-error" *ngIf="pesanError !== ''">{{ pesanError }}</div>
-  <div class="status-box status-error" *ngIf="sedangOffline">
+  <div class="status-box status-error" *ngIf="isOffline">
     Mode offline: menampilkan data produk terakhir yang tersimpan. Data akan diperbarui otomatis saat koneksi kembali.
   </div>
 

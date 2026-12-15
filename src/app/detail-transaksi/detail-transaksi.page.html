@@ -16,7 +16,10 @@
 
   <div class="status-box" *ngIf="sedangMemuat">Memuat data...</div>
   <div class="status-box status-error" *ngIf="pesanError !== ''">{{ pesanError }}</div>
-
+  <div class="status-box status-error" *ngIf="isOffline">
+    Mode offline: menampilkan detail transaksi yang tersimpan di perangkat.
+  </div>
+  
   <ion-card id="card-header">
     <ion-card-header>
       <ion-card-title>

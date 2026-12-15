@@ -2,6 +2,8 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ProdukService } from '../produk.service';
 import { KeranjangService } from '../keranjang.service';
+import { Dexieservice } from '../dexieservice';
+import { Auth } from '../auth';
 
 @Component({
   selector: 'app-detail-produk',
@@ -42,7 +44,9 @@ export class DetailProdukPage implements OnInit {
     private router: Router,
     private produkService: ProdukService,
     private cdr: ChangeDetectorRef,
-    private keranjangService: KeranjangService
+    private keranjangService: KeranjangService,
+    private dexie: Dexieservice,
+    private authService: Auth
   ) { }
 
   tampilkanPopup(header: string, message: string, suksesHapus: boolean = false) {
@@ -65,8 +69,14 @@ export class DetailProdukPage implements OnInit {
     this.route.params.subscribe(params => {
       this.produkId = Number(params['produkId']);
       this.cabangTokoId = Number(params['tokoId']);
-      this.sedangMemuat = true;
       this.pesanError = "";
+
+      if (this.authService.cekOffline()) {
+        this.muatDariCache();
+        return;
+      }
+
+      this.sedangMemuat = true;
       this.produkService.getProdukById(this.produkId, this.cabangTokoId).subscribe(
         (data) => {
           this.sedangMemuat = false;
@@ -79,10 +89,10 @@ export class DetailProdukPage implements OnInit {
         },
         () => {
           this.sedangMemuat = false;
-          this.pesanError = "Gagal memuat detail produk. Periksa koneksi internet Anda.";
-          this.cdr.markForCheck();
+          this.muatDariCache();
         }
       );
+
       this.produkService.getTokoById(this.cabangTokoId).subscribe(
         (data) => {
           if (data.result !== 'error') {
@@ -90,20 +100,48 @@ export class DetailProdukPage implements OnInit {
           }
           this.cdr.markForCheck();
         },
-        () => {
-          this.pesanError = "Gagal memuat data cabang. Periksa koneksi internet Anda.";
-          this.cdr.markForCheck();
-        }
+        () => { }
       );
     });
   }
 
+  async muatDariCache() {
+    const cacheProduk: any[] = await this.dexie.ambilCache("produk_" + this.cabangTokoId);
+    const cacheToko: any[] = await this.dexie.ambilCache("toko");
+
+    if (cacheProduk) {
+      const ditemukan = cacheProduk.find(p => Number(p.id) === this.produkId);
+      if (ditemukan) {
+        this.produk = ditemukan;
+      }
+    }
+    if (cacheToko) {
+      const tokoDitemukan = cacheToko.find(t => Number(t.id) === this.cabangTokoId);
+      if (tokoDitemukan) {
+        this.toko = tokoDitemukan;
+      }
+    }
+    if (!this.produk || !this.produk.id) {
+      this.pesanError = "Gagal memuat detail produk dan data belum tersimpan di perangkat.";
+    }
+    this.cdr.markForCheck();
+  }
+
   showAlertHapus() {
+    if (this.authService.cekOffline()) {
+      this.tampilkanPopup('Mode Offline', 'Hapus produk memerlukan koneksi internet.');
+      return;
+    }
     this.showAlert = true;
   }
 
   hapusProduk() {
     this.showAlert = false;
+    if (this.authService.cekOffline()) {
+      this.tampilkanPopup('Mode Offline', 'Hapus produk memerlukan koneksi internet.');
+      return;
+    }
+
     this.produkService.hapusProduk(this.produkId).subscribe(
       (response: any) => {
         if (response.result === 'success') {

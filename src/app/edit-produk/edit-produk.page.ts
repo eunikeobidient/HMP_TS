@@ -1,6 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ProdukService } from '../produk.service';
+import { Auth } from '../auth';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 
 @Component({
@@ -33,6 +34,7 @@ export class EditProdukPage implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private produkService: ProdukService,
+    private authService: Auth,
     private cdr: ChangeDetectorRef
   ) { }
 
@@ -57,8 +59,14 @@ export class EditProdukPage implements OnInit {
     this.route.params.subscribe(params => {
       this.produkId = Number(params['produkId']);
       this.cabangTokoId = Number(params['tokoId']);
-      this.sedangMemuat = true;
       this.pesanError = "";
+
+      if (this.authService.cekOffline()) {
+        this.pesanError = "Edit produk memerlukan koneksi internet.";
+        return;
+      }
+
+      this.sedangMemuat = true;
       this.produkService.getProdukById(this.produkId, this.cabangTokoId).subscribe(
         (data) => {
           this.sedangMemuat = false;
@@ -119,6 +127,11 @@ export class EditProdukPage implements OnInit {
   }
 
   simpanProduk() {
+    if (this.authService.cekOffline()) {
+      this.tampilkanPopup('Mode Offline', 'Simpan perubahan produk memerlukan koneksi internet.');
+      return;
+    }
+
     this.isSubmitted = true;
 
     if (this.isFormValid()) {
@@ -219,7 +232,7 @@ export class EditProdukPage implements OnInit {
 
       await this.captureImage();
       this.cdr.markForCheck();
-    } catch(error: any){
+    } catch (error: any) {
       const msg = (error?.message || '').toLowerCase();
       if (msg.includes('denied') || msg.includes('permission') || msg.includes('notallowed')) {
         this.handleCameraDenied();

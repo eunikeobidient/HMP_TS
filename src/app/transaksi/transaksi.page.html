@@ -28,7 +28,7 @@
   <div *ngIf="jenisTampilan === 'semua'" class="tampilan">
     <div class="status-box" *ngIf="sedangMemuat">Memuat data...</div>
     <div class="status-box status-error" *ngIf="pesanError !== ''">{{ pesanError }}</div>
-    <div class="status-box status-error" *ngIf="sedangOffline">
+    <div class="status-box status-error" *ngIf="isOffline">
       Mode offline: menampilkan riwayat transaksi terakhir yang tersimpan.
     </div>
 

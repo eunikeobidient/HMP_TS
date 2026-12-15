@@ -2,6 +2,7 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { RiwayatProduk, RiwayatTransaksi, TransaksiService } from '../transaksi.service';
 import { ProdukService } from '../produk.service';
 import { Dexieservice } from '../dexieservice';
+import { Auth } from '../auth';
 
 @Component({
   selector: 'app-transaksi',
@@ -24,13 +25,17 @@ export class TransaksiPage implements OnInit {
   pesanError: string = "";
   sedangMemuatProduk: boolean = false;
   pesanErrorProduk: string = "";
-  sedangOffline: boolean = false;
+
+  get isOffline(): boolean {
+    return this.authService.cekOffline();
+  }
 
   constructor(
     private transaksiService: TransaksiService,
     private cdr: ChangeDetectorRef,
     private produkService: ProdukService,
-    private dexie: Dexieservice
+    private dexie: Dexieservice,
+    private authService: Auth
   ) { }
 
   ngOnInit() {
@@ -50,6 +55,11 @@ export class TransaksiPage implements OnInit {
   }
 
   muatToko() {
+    if (this.authService.cekOffline()) {
+      this.muatTokoDariCache();
+      return;
+    }
+
     this.produkService.tokoList().subscribe(
       (data) => {
         if (data.result === 'error') {
@@ -60,17 +70,21 @@ export class TransaksiPage implements OnInit {
         }
         this.cdr.detectChanges();
       },
-      async () => {
-        const cacheToko = await this.dexie.ambilCache("toko");
-        if (cacheToko) {
-          this.listToko = cacheToko;
-        } else {
-          this.pesanError = "Gagal memuat daftar cabang. Periksa koneksi internet Anda.";
-          this.pesanErrorProduk = this.pesanError;
-        }
-        this.cdr.detectChanges();
+      () => {
+        this.muatTokoDariCache();
       }
     );
+  }
+
+  async muatTokoDariCache() {
+    const cacheToko = await this.dexie.ambilCache("toko");
+    if (cacheToko) {
+      this.listToko = cacheToko;
+    } else {
+      this.pesanError = "Gagal memuat daftar cabang. Periksa koneksi internet Anda.";
+      this.pesanErrorProduk = this.pesanError;
+    }
+    this.cdr.detectChanges();
   }
 
   cabangToko(nama_toko: string) {
@@ -78,13 +92,17 @@ export class TransaksiPage implements OnInit {
   }
 
   ambilSemuaTransaksi() {
+    if (this.authService.cekOffline()) {
+      this.muatTransaksiDariCache();
+      return;
+    }
+
     const idCabang = Number(this.cabangTokoId);
     this.sedangMemuat = true;
     this.pesanError = "";
     this.transaksiService.riwayatTransaksi(idCabang).subscribe(
       (data) => {
         this.sedangMemuat = false;
-        this.sedangOffline = false;
         if (data.result === 'error') {
           this.riwayatTransaksi = [];
         } else {
@@ -93,22 +111,32 @@ export class TransaksiPage implements OnInit {
         }
         this.cdr.detectChanges();
       },
-      async () => {
+      () => {
         this.sedangMemuat = false;
-        const cacheTransaksi = await this.dexie.ambilCache("riwayat_transaksi_" + idCabang);
-        if (cacheTransaksi) {
-          this.riwayatTransaksi = cacheTransaksi;
-          this.sedangOffline = true;
-        } else {
-          this.riwayatTransaksi = [];
-          this.pesanError = "Gagal memuat transaksi dan belum ada data tersimpan. Periksa koneksi internet Anda.";
-        }
-        this.cdr.detectChanges();
+        this.muatTransaksiDariCache();
       }
     );
   }
 
+  async muatTransaksiDariCache() {
+    const idCabang = Number(this.cabangTokoId);
+    const cacheTransaksi = await this.dexie.ambilCache("riwayat_transaksi_" + idCabang);
+    if (cacheTransaksi) {
+      this.pesanError = "";
+      this.riwayatTransaksi = cacheTransaksi;
+    } else {
+      this.riwayatTransaksi = [];
+      this.pesanError = "Gagal memuat transaksi dan belum ada data tersimpan. Periksa koneksi internet Anda.";
+    }
+    this.cdr.detectChanges();
+  }
+
   filterRiwayatProduk() {
+    if (this.authService.cekOffline()) {
+      this.muatRiwayatProdukDariCache();
+      return;
+    }
+
     const idCabang = Number(this.cabangTokoId);
     const cacheKey = `riwayat_produk_${idCabang}_${this.filterBulan}_${this.filterTahun}`;
     this.sedangMemuatProduk = true;
@@ -117,7 +145,6 @@ export class TransaksiPage implements OnInit {
     this.transaksiService.showRiwayatProduk(this.filterBulan, this.filterTahun, idCabang).subscribe(
       (data) => {
         this.sedangMemuatProduk = false;
-        this.sedangOffline = false;
         if (data.result === "success") {
           this.riwayatProduk = data.data;
           this.dexie.simpanCache(cacheKey, data.data);
@@ -127,21 +154,27 @@ export class TransaksiPage implements OnInit {
         this.kelompokkanProduk();
         this.cdr.detectChanges();
       },
-      async () => {
+      () => {
         this.sedangMemuatProduk = false;
-        const cacheProduk = await this.dexie.ambilCache(cacheKey);
-        if (cacheProduk) {
-          this.riwayatProduk = cacheProduk;
-          this.sedangOffline = true;
-          this.kelompokkanProduk();
-        } else {
-          this.riwayatProduk = [];
-          this.daftarProdukPerBulan = [];
-          this.pesanErrorProduk = "Gagal memuat riwayat produk. Periksa koneksi internet Anda.";
-        }
-        this.cdr.detectChanges();
+        this.muatRiwayatProdukDariCache();
       }
     );
+  }
+
+  async muatRiwayatProdukDariCache() {
+    const idCabang = Number(this.cabangTokoId);
+    const cacheKey = `riwayat_produk_${idCabang}_${this.filterBulan}_${this.filterTahun}`;
+    const cacheProduk = await this.dexie.ambilCache(cacheKey);
+    if (cacheProduk) {
+      this.pesanErrorProduk = "";
+      this.riwayatProduk = cacheProduk;
+      this.kelompokkanProduk();
+    } else {
+      this.riwayatProduk = [];
+      this.daftarProdukPerBulan = [];
+      this.pesanErrorProduk = "Gagal memuat riwayat produk. Periksa koneksi internet Anda.";
+    }
+    this.cdr.detectChanges();
   }
 
   kelompokkanProduk() {

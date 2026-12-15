@@ -30,13 +30,10 @@ export class AppComponent {
       document.body.classList.add('dark');
     }
 
-    const sudahLogin = this.authService.cekStatusLogin();
-
-    if (!sudahLogin && this.isOffline) {
+    if (!this.authService.cekStatusLogin() && this.authService.cekOffline()) {
       this.router.navigate(['/offline'], { replaceUrl: true });
     }
 
-    // Jika belum login dan mengakses/refresh URL halaman lain, arahkan ke /home (tampilan login)
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
         const url = event.urlAfterRedirects;
@@ -107,7 +104,7 @@ export class AppComponent {
     this.password = '';
     this.showPassword = false;
 
-    if (!navigator.onLine || this.authService.cekOffline()) {
+    if (this.authService.cekOffline()) {
       this.router.navigate(['/offline'], { replaceUrl: true });
     } else {
       this.router.navigate(['/home'], { replaceUrl: true });

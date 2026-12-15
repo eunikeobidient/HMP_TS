@@ -18,7 +18,7 @@
 
   <div class="status-box" *ngIf="sedangMemuat">Memuat data...</div>
   <div class="status-box status-error" *ngIf="pesanError !== ''">{{ pesanError }}</div>
-  <div class="status-box status-error" *ngIf="sedangOffline">
+  <div class="status-box status-error" *ngIf="isOffline">
     Mode offline: menampilkan data terakhir yang tersimpan.
   </div>
 

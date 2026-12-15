@@ -3,6 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ItemKeranjang, KeranjangService } from '../keranjang.service';
 import { ProdukService } from '../produk.service';
 import { TransaksiService } from '../transaksi.service';
+import { Auth } from '../auth';
 
 @Component({
   selector: 'app-keranjang',
@@ -24,15 +25,14 @@ export class KeranjangPage implements OnInit {
   popupMessage: string = '';
   public alertButtons = ['OK'];
 
-  currentDate = new Date();
-
   constructor(
     private keranjang: KeranjangService,
     private produkService: ProdukService,
     private transaksiService: TransaksiService,
     private route: ActivatedRoute,
     private router: Router,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private authService: Auth
   ) { }
 
   tampilkanPopup(header: string, message: string, subHeader: string = '') {
@@ -76,6 +76,11 @@ export class KeranjangPage implements OnInit {
   }
 
   konfirmasiTransaksi() {
+    if (this.authService.cekOffline()) {
+      this.tampilkanPopup('Mode Offline', 'Konfirmasi transaksi memerlukan koneksi internet.');
+      return;
+    }
+
     this.customerName = this.customerName.trim();
 
     if (this.customerName == "") {

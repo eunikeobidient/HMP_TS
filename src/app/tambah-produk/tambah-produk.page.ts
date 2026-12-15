@@ -2,6 +2,7 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { ProdukService } from '../produk.service';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
+import { Auth } from '../auth';
 
 @Component({
   selector: 'app-tambah-produk',
@@ -34,7 +35,8 @@ export class TambahProdukPage implements OnInit {
   constructor(
     private produkService: ProdukService,
     private router: Router,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private authService: Auth
   ) { }
 
   ngOnInit() {
@@ -81,6 +83,10 @@ export class TambahProdukPage implements OnInit {
   }
 
   simpanProduk() {
+    if (this.authService.cekOffline()) {
+      this.tampilkanPopup('Mode Offline', 'Tambah produk baru memerlukan koneksi internet.');
+      return;
+    }
     this.isSubmitted = true;
 
     if (this.isFormValid()) {

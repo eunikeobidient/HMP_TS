@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 
 @Component({
   selector: 'app-setting',
@@ -10,7 +10,7 @@ export class SettingPage implements OnInit {
 
   isDarkMode: boolean = false;
 
-  constructor(private cdr:ChangeDetectorRef) { }
+  constructor() { }
 
   ngOnInit() {
     this.isDarkMode = localStorage.getItem("app_dark_mode") === "true";

@@ -3,6 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { TransaksiService, RiwayatTransaksi } from '../transaksi.service';
 import { Dexieservice } from '../dexieservice';
 import { ProdukService } from '../produk.service';
+import { Auth } from '../auth';
 
 @Component({
   selector: 'app-detail-transaksi',
@@ -11,7 +12,6 @@ import { ProdukService } from '../produk.service';
   standalone: false,
 })
 export class DetailTransaksiPage implements OnInit {
-
   no_nota = "";
   toko: any = {};
 
@@ -28,15 +28,19 @@ export class DetailTransaksiPage implements OnInit {
   };
 
   sedangMemuat: boolean = false;
-  sedangOffline: boolean = false;
   pesanError: string = "";
+
+  get isOffline(): boolean {
+    return this.authService.cekOffline();
+  }
 
   constructor(
     private route: ActivatedRoute,
     private transaksiService: TransaksiService,
     private dexie: Dexieservice,
     private cdr: ChangeDetectorRef,
-    private produkService: ProdukService
+    private produkService: ProdukService,
+    private authService: Auth
   ) { }
 
   ngOnInit() {
@@ -47,8 +51,12 @@ export class DetailTransaksiPage implements OnInit {
   }
 
   muatDetailTransaksi() {
+    if (this.authService.cekOffline()) {
+      this.muatDariCache();
+      return;
+    }
+
     this.sedangMemuat = true;
-    this.sedangOffline = false;
     this.pesanError = "";
 
     this.transaksiService.getTransaksiByNota(this.no_nota).subscribe(
@@ -63,38 +71,47 @@ export class DetailTransaksiPage implements OnInit {
         }
         this.cdr.markForCheck();
       },
-      (error) => {
+      () => {
         this.sedangMemuat = false;
         this.muatDariCache();
       }
     );
   }
 
-  muatToko(tokoId: number){
-    if(!tokoId) return;
+  muatToko(tokoId: number) {
+    if (!tokoId) return;
+
+    if (this.authService.cekOffline()) {
+      this.muatTokoDariCache(tokoId);
+      return;
+    }
 
     this.produkService.getTokoById(tokoId).subscribe(
       (data) => {
-        if(data.result !== "error" && data.length > 0){
+        if (data.result !== "error" && data.length > 0) {
           this.toko = data[0];
           this.dexie.simpanCache("toko_" + tokoId, data[0]);
         }
         this.cdr.markForCheck();
       },
-      async () => {
-        let cacheToko = await this.dexie.ambilCache("toko_" + tokoId);
-        if (!cacheToko) {
-          const listToko: any[] = await this.dexie.ambilCache("toko");
-          if (listToko) {
-            cacheToko = listToko.find(t => Number(t.id) === tokoId) || null;
-          }
-        }
-        if (cacheToko) {
-          this.toko = cacheToko;
-        }
-        this.cdr.markForCheck();
+      () => {
+        this.muatTokoDariCache(tokoId);
       }
-    )
+    );
+  }
+
+  async muatTokoDariCache(tokoId: number) {
+    let cacheToko = await this.dexie.ambilCache("toko_" + tokoId);
+    if (!cacheToko) {
+      const listToko: any[] = await this.dexie.ambilCache("toko");
+      if (listToko) {
+        cacheToko = listToko.find(t => Number(t.id) === tokoId) || null;
+      }
+    }
+    if (cacheToko) {
+      this.toko = cacheToko;
+    }
+    this.cdr.markForCheck();
   }
 
   async muatDariCache() {
@@ -108,8 +125,8 @@ export class DetailTransaksiPage implements OnInit {
     }
 
     if (cacheNota) {
+      this.pesanError = "";
       this.riwayatTransaksi = cacheNota;
-      this.sedangOffline = true;
       this.muatToko(Number(cacheNota.toko_id));
     } else {
       this.pesanError = "Gagal memuat detail transaksi dan data belum tersimpan di perangkat.";
