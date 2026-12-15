@@ -24,10 +24,6 @@ const routes: Routes = [
     loadChildren: () => import('./profil/profil.module').then( m => m.ProfilPageModule),
   },
   {
-    path: 'login',
-    loadChildren: () => import('./login/login.module').then( m => m.LoginPageModule)
-  },
-  {
     path: 'setting',
     loadChildren: () => import('./setting/setting.module').then( m => m.SettingPageModule),
   },
@@ -62,7 +58,8 @@ const routes: Routes = [
   {
     path: 'peta-cabang',
     loadChildren: () => import('./peta-cabang/peta-cabang.module').then( m => m.PetaCabangPageModule)
-  },  {
+  },
+  {
     path: 'offline',
     loadChildren: () => import('./offline/offline.module').then( m => m.OfflinePageModule)
   },

@@ -11,7 +11,7 @@ import { Auth } from '../auth';
 })
 export class SplashScreenPage implements OnInit {
 
-  constructor(private router: Router, private animationCtrl: AnimationController) { }
+  constructor(private router: Router, private animationCtrl: AnimationController, private authService: Auth) { }
 
   ngOnInit() {
   }
@@ -71,15 +71,13 @@ export class SplashScreenPage implements OnInit {
 
     await fadeOutAnim.play();
 
-    if(localStorage.getItem("app_username") && localStorage.getItem("app_fullname")){
-      Auth.isLoggedIn = true;
-      this.router.navigate(['/home'], { replaceUrl: true });
-    } else if(!navigator.onLine) {
-      Auth.isLoggedIn = false;
-      this.router.navigate(['/offline'], { replaceUrl: true });
+    const sudahLogin = this.authService.cekStatusLogin();
+    const isOffline = this.authService.cekOffline();
+
+    if(!sudahLogin && isOffline){
+      this.router.navigate(['/offline'], { replaceUrl: true});
     } else{
-      Auth.isLoggedIn = false;
-      this.router.navigate(['/login'], { replaceUrl: true })
+      this.router.navigate(['/home'], { replaceUrl: true });
     }
   }
 }

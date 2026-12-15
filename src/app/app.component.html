@@ -1,65 +1,103 @@
 <ion-app>
-  <ion-router-outlet id="main-content"></ion-router-outlet>
-  <ion-tabs *ngIf="isLoggedIn">
-    <ion-tab-bar slot="bottom">
-      <ion-tab-button tab="home">
-        <ion-icon name="home"></ion-icon>
-        <ion-label>Dashboard</ion-label>
-      </ion-tab-button>
-      <ion-tab-button tab="list-produk">
-        <ion-icon name="pricetag-outline"></ion-icon>
-        <ion-label>Produk</ion-label>
-      </ion-tab-button>
-      <ion-tab-button tab="transaksi">
-        <ion-icon name="receipt-outline"></ion-icon>
-        <ion-label>Transaksi</ion-label>
-      </ion-tab-button>
-      <ion-tab-button tab="profil">
-        <ion-icon name="person-circle-outline"></ion-icon>
-        <ion-label>Profil</ion-label>
-      </ion-tab-button>
-    </ion-tab-bar>
-  </ion-tabs>
+  <ion-content *ngIf="!isSplashScreen && !isLoggedIn && !isOffline" class="ion-padding">
+    <div class="login-container">
+      <div class="header-section">
+        <ion-icon name="cart" color="success" class="logo-icon"></ion-icon>
+        <h1 class="app-title">SIMOBILE</h1>
+        <p class="subtitle">Silahkan login ke akun anda</p>
+      </div>
 
-  <ion-menu auto-hide="true" content-id="main-content" *ngIf="isLoggedIn">
-    <ion-header>
-      <ion-toolbar>
-        <ion-title>Menu List</ion-title>
-      </ion-toolbar>
-    </ion-header>
+      <ion-list class="form-list">
+        <ion-item lines="none" class="input-item">
+          <ion-input placeholder="Username" [(ngModel)]="username"></ion-input>
+        </ion-item>
 
-    <ion-content class="ion-padding">
-      <ion-list>
-        <ion-menu-toggle>
-          <ion-item routerLink="/peta-cabang">
-            <ion-icon slot="start" name="map-outline"></ion-icon>
-            <ion-label>Peta Cabang</ion-label>
-          </ion-item>
-        </ion-menu-toggle>
-
-        <ion-menu-toggle>
-          <ion-item routerLink="/setting">
-            <ion-icon slot="start" name="settings-outline"></ion-icon>
-            <ion-label>Pengaturan</ion-label>
-          </ion-item>
-        </ion-menu-toggle>
-
-        <ion-menu-toggle>
-          <ion-item routerLink="/about">
-            <ion-icon slot="start" name="information-circle-outline"></ion-icon>
-            <ion-label>Tentang Aplikasi</ion-label>
-          </ion-item>
-        </ion-menu-toggle>
-
-        <ion-menu-toggle>
-          <ion-item button (click)="logout()">
-            <ion-icon slot="start" name="log-out-outline"></ion-icon>
-            <ion-label>Logout</ion-label>
-          </ion-item>
-        </ion-menu-toggle>
-
+        <ion-item lines="none" class="input-item">
+          <ion-input [type]="showPassword ? 'text' : 'password'" placeholder="Password" [(ngModel)]="password"
+            (keyup.enter)="login()">
+          </ion-input>
+          <ion-button fill="clear" slot="end" color="success" (click)="showPassword = !showPassword">
+            <ion-icon slot="icon-only" [name]="showPassword ? 'eye-off' : 'eye'"></ion-icon>
+          </ion-button>
+        </ion-item>
       </ion-list>
-    </ion-content>
-  </ion-menu>
 
+      <ion-button expand="block" color="success" (click)="login()" class="login-btn" [disabled]="sedangLogin">
+        <span *ngIf="!sedangLogin">LOGIN</span>
+        <span *ngIf="sedangLogin">MEMPROSES...</span>
+      </ion-button>
+
+      <ion-alert *ngIf="loginGagal" [isOpen]="loginGagal" (didDismiss)="loginGagal = false" header="KESALAHAN"
+        subHeader="Gagal Login" [message]="pesanError" [buttons]="alertButtons">
+      </ion-alert>
+    </div>
+  </ion-content>
+
+  <ng-container *ngIf="isLoggedIn || isOffline || isSplashScreen">
+    <ion-router-outlet id="main-content"></ion-router-outlet>
+
+    <div *ngIf="isLoggedIn && !isSplashScreen">
+      <ion-tabs>
+        <ion-tab-bar slot="bottom">
+          <ion-tab-button tab="home">
+            <ion-icon name="home"></ion-icon>
+            <ion-label>Dashboard</ion-label>
+          </ion-tab-button>
+          <ion-tab-button tab="list-produk">
+            <ion-icon name="pricetag-outline"></ion-icon>
+            <ion-label>Produk</ion-label>
+          </ion-tab-button>
+          <ion-tab-button tab="transaksi">
+            <ion-icon name="receipt-outline"></ion-icon>
+            <ion-label>Transaksi</ion-label>
+          </ion-tab-button>
+          <ion-tab-button tab="profil">
+            <ion-icon name="person-circle-outline"></ion-icon>
+            <ion-label>Profil</ion-label>
+          </ion-tab-button>
+        </ion-tab-bar>
+      </ion-tabs>
+
+      <ion-menu auto-hide="true" content-id="main-content">
+        <ion-header>
+          <ion-toolbar>
+            <ion-title>Menu List</ion-title>
+          </ion-toolbar>
+        </ion-header>
+
+        <ion-content class="ion-padding">
+          <ion-list>
+            <ion-menu-toggle>
+              <ion-item routerLink="/peta-cabang">
+                <ion-icon slot="start" name="map-outline"></ion-icon>
+                <ion-label>Peta Cabang</ion-label>
+              </ion-item>
+            </ion-menu-toggle>
+
+            <ion-menu-toggle>
+              <ion-item routerLink="/setting">
+                <ion-icon slot="start" name="settings-outline"></ion-icon>
+                <ion-label>Pengaturan</ion-label>
+              </ion-item>
+            </ion-menu-toggle>
+
+            <ion-menu-toggle>
+              <ion-item routerLink="/about">
+                <ion-icon slot="start" name="information-circle-outline"></ion-icon>
+                <ion-label>Tentang Aplikasi</ion-label>
+              </ion-item>
+            </ion-menu-toggle>
+
+            <ion-menu-toggle>
+              <ion-item button (click)="logout()">
+                <ion-icon slot="start" name="log-out-outline"></ion-icon>
+                <ion-label>Logout</ion-label>
+              </ion-item>
+            </ion-menu-toggle>
+
+          </ion-list>
+        </ion-content>
+      </ion-menu>
+    </div>
+  </ng-container>
 </ion-app>

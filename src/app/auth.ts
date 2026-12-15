@@ -6,28 +6,58 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
     providedIn: 'root'
 })
 export class Auth {
-    static isLoggedIn = !!(localStorage.getItem("app_username") && localStorage.getItem("app_fullname"))
+    isLoggedIn: boolean = false;
+    isOffline: boolean = !navigator.onLine;
 
-    constructor(private http: HttpClient) { }
+    private apiUrl = 'https://ubaya.fun/hybrid/160424019/simobile/login.php';
+
+    constructor(private http: HttpClient){
+        this.cekStatusLogin();
+
+        window.addEventListener('online', () => {
+            this.isOffline = false;
+        });
+
+        window.addEventListener('offline', () => {
+            this.isOffline = true;
+        })
+    }
+
+    cekOffline(): boolean{
+        return this.isOffline;
+    }
 
     cekStatusLogin(): boolean{
-        const valid = !!(localStorage.getItem("app_username") && localStorage.getItem("app_fullname"))
-        Auth.isLoggedIn = valid
-        return valid
+        const username = localStorage.getItem('app_username');
+        const fullname = localStorage.getItem('app_fullname');
+
+        if(username && fullname){
+            this.isLoggedIn = true;
+            return true;
+        } else{
+            this.isLoggedIn = false;
+            return false;
+        }
     }
 
-    doLogin(username: string, password: string): Observable<any> {
-        const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
+    doLogin(username: string, password: string): Observable<any>{
+        const headers = new HttpHeaders({'Content-Type': 'application/x-www-form-urlencoded'});
         const body = new URLSearchParams();
-        body.set('username', username);
-        body.set('password', password);
-        const urlEncodedData = body.toString();
-        return this.http.post("https://ubaya.fun/hybrid/160424019/simobile/login.php", urlEncodedData, { headers });
+        body.set("username", username);
+        body.set("password", password);
+
+        return this.http.post(this.apiUrl, body.toString(), {headers});
     }
 
-    doLogout() {
-        Auth.isLoggedIn = false;
-        localStorage.removeItem("app_username")
-        localStorage.removeItem("app_fullname")
+    simpanSesi(username: string, fullname: string){
+        localStorage.setItem('app_username', username);
+        localStorage.setItem('app_fullname', fullname);
+        this.isLoggedIn = true;
+    }
+
+    doLogout(){
+        localStorage.removeItem('app_username');
+        localStorage.removeItem('app_fullname');
+        this.isLoggedIn = false;
     }
 }

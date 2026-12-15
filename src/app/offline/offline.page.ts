@@ -19,12 +19,8 @@ export class OfflinePage implements OnInit {
 
   cobaLagi(){
     this.pesanStatus = "";
-    if(navigator.onLine){
-      if(this.sudahLogin){
-        this.router.navigate(['/home'], { replaceUrl: true });
-      } else{
-        this.router.navigate(['/login'], { replaceUrl: true });
-      }
+    if(!this.authService.cekOffline()){
+      this.router.navigate(['/home'], { replaceUrl: true});
     } else{
       this.pesanStatus = "Perangkat masih dalam keadaan offline. Periksa Wi-Fi atau data seluler Anda.";
     }
