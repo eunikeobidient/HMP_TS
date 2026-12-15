@@ -13,18 +13,10 @@ export class Auth {
 
     constructor(private http: HttpClient){
         this.cekStatusLogin();
-
-        window.addEventListener('online', () => {
-            this.isOffline = false;
-        });
-
-        window.addEventListener('offline', () => {
-            this.isOffline = true;
-        })
     }
 
     cekOffline(): boolean{
-        return this.isOffline;
+        return !navigator.onLine;
     }
 
     cekStatusLogin(): boolean{

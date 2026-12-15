@@ -53,7 +53,7 @@
       <ion-button class="btn-bottom" color="danger" (click)="showAlertHapus()">
         <ion-label class="btn-label">Hapus</ion-label>
       </ion-button>
-      <<ion-alert *ngIf="showAlert" [isOpen]="showAlert" header="Hapus Produk" message="Yakin ingin menghapus produk ini?"
+      <ion-alert *ngIf="showAlert" [isOpen]="showAlert" header="Hapus Produk" message="Yakin ingin menghapus produk ini?"
         [buttons]="alertButtons" (didDismiss)="onAlertDismiss()">
       </ion-alert>
 

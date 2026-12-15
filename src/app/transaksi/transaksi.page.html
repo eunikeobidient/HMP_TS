@@ -28,13 +28,16 @@
   <div *ngIf="jenisTampilan === 'semua'" class="tampilan">
     <div class="status-box" *ngIf="sedangMemuat">Memuat data...</div>
     <div class="status-box status-error" *ngIf="pesanError !== ''">{{ pesanError }}</div>
+    <div class="status-box status-error" *ngIf="sedangOffline">
+      Mode offline: menampilkan riwayat transaksi terakhir yang tersimpan.
+    </div>
 
     <div class="filter-cabang">
       <ion-label class="filter-label">Cabang:</ion-label>
       <ion-select [(ngModel)]="cabangTokoId" (ionChange)="ambilSemuaTransaksi()" interface="popover">
-        <ion-select-option value="0">Semua</ion-select-option>
+        <ion-select-option [value]="0">Semua</ion-select-option>
         <ion-select-option *ngFor="let toko of listToko"
-          value="{{toko.id}}">{{cabangToko(toko.nama)}}</ion-select-option>
+          [value]="toko.id">{{cabangToko(toko.nama)}}</ion-select-option>
       </ion-select>
     </div>
     <div *ngFor="let transaksi of riwayatTransaksi; let i=index">
@@ -53,7 +56,7 @@
           <p class="receipt-number" style="color: var(--ion-color-primary); font-weight: bold;">{{transaksi.no_nota}}
           </p>
           <p>{{transaksi.customer}}</p>
-          <P>Rp{{transaksi.harga_total}}</P>
+          <p>Rp {{transaksi.harga_total | number}}</p>
         </ion-card-subtitle>
         <ion-button class="btn-detail" color="primary" routerLink="/detail-transaksi/{{transaksi.no_nota}}">
           <ion-label>Detail</ion-label>
@@ -86,9 +89,9 @@
         <ion-col>
           <ion-select label="Cabang" labelPlacement="stacked" placeholder="Pilih Cabang" [(ngModel)]="cabangTokoId"
             (ionChange)="filterRiwayatProduk()" interface="popover">
-            <ion-select-option value="0">Semua</ion-select-option>
+            <ion-select-option [value]="0">Semua</ion-select-option>
             <ion-select-option *ngFor="let toko of listToko"
-              value="{{toko.id}}">{{cabangToko(toko.nama)}}</ion-select-option>
+              [value]="toko.id">{{cabangToko(toko.nama)}}</ion-select-option>
           </ion-select>
         </ion-col>
       </ion-row>

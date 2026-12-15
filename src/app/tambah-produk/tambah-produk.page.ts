@@ -9,7 +9,6 @@ import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
   styleUrls: ['./tambah-produk.page.scss'],
   standalone: false,
 })
-
 export class TambahProdukPage implements OnInit {
 
   produkBaru = {
@@ -22,32 +21,15 @@ export class TambahProdukPage implements OnInit {
 
   isSubmitted = false;
   sedangMenyimpan: boolean = false;
-  
+
   showPopup: boolean = false;
   popupHeader: string = "";
   popupMessage: string = "";
   isSuksesSimpan: boolean = false;
   public alertButtons = ['OK'];
 
-  base64: any
-  imageType: string = 'URL'
-
-  tampilkanPopup(header: string, message: string, suksesSimpan: boolean = false){
-    this.popupHeader = header;
-    this.popupMessage = message;
-    this.isSuksesSimpan = suksesSimpan;
-    this.showPopup = true;
-    this.cdr.markForCheck;
-  }
-
-  onPopupDismiss(){
-    this.showPopup = false;
-    if(this.isSuksesSimpan){
-      this.isSuksesSimpan = false;
-      this.isSubmitted = false;
-      this.router.navigate(['/list-produk']);
-    }
-  }
+  base64: any = null;
+  imageType: string = 'URL';
 
   constructor(
     private produkService: ProdukService,
@@ -56,6 +38,23 @@ export class TambahProdukPage implements OnInit {
   ) { }
 
   ngOnInit() {
+  }
+
+  tampilkanPopup(header: string, message: string, suksesSimpan: boolean = false) {
+    this.popupHeader = header;
+    this.popupMessage = message;
+    this.isSuksesSimpan = suksesSimpan;
+    this.showPopup = true;
+    this.cdr.markForCheck();
+  }
+
+  onPopupDismiss() {
+    this.showPopup = false;
+    if (this.isSuksesSimpan) {
+      this.isSuksesSimpan = false;
+      this.isSubmitted = false;
+      this.router.navigate(['/list-produk']);
+    }
   }
 
   isInvalidNama(): boolean {
@@ -67,18 +66,18 @@ export class TambahProdukPage implements OnInit {
   }
 
   isInvalidHargaBeli(): boolean {
-    return this.isSubmitted && this.produkBaru.harga_beli <= 0;
+    return this.isSubmitted && (this.produkBaru.harga_beli === null || Number(this.produkBaru.harga_beli) <= 0);
   }
 
   isInvalidHargaJual(): boolean {
-    return this.isSubmitted && this.produkBaru.harga_jual <= 0;
+    return this.isSubmitted && (this.produkBaru.harga_jual === null || Number(this.produkBaru.harga_jual) <= 0);
   }
 
   isFormValid(): boolean {
     return !this.isInvalidNama() &&
       !this.isInvalidKategori() &&
       !this.isInvalidHargaBeli() &&
-      !this.isInvalidHargaJual()
+      !this.isInvalidHargaJual();
   }
 
   simpanProduk() {
@@ -93,24 +92,23 @@ export class TambahProdukPage implements OnInit {
       this.sedangMenyimpan = true;
 
       if (this.imageType == 'Camera') {
-        this.produkBaru.url = "https://ubaya.fun/hybrid/160424019/simobile/images/" + this.produkBaru.nama + ".png"
-        this.produkService.uploadImage(this.produkBaru.nama, this.base64).subscribe(
+        const namaFile = this.produkBaru.nama.trim().toLowerCase().replace(/[^a-zA-Z0-9]+/g, '_') + "_" + Date.now();
+        this.produkBaru.url = "https://ubaya.fun/hybrid/160424019/simobile/images/" + namaFile + ".png";
+        this.produkService.uploadImage(namaFile, this.base64).subscribe(
           (response: any) => {
             if (response.result === 'success') {
               this.tambahProdukkeDatabase();
-            }
-            else {
+            } else {
               this.sedangMenyimpan = false;
               this.tampilkanPopup('Gagal Unggah', 'Gagal mengunggah foto, silakan coba lagi.');
               this.cdr.markForCheck();
             }
           },
-          (error) => {
+          () => {
             this.gagalTerhubung();
           }
-        )
-      }
-      else {
+        );
+      } else {
         this.tambahProdukkeDatabase();
       }
     }
@@ -118,7 +116,7 @@ export class TambahProdukPage implements OnInit {
 
   tambahProdukkeDatabase() {
     this.produkService.tambahProduk(
-      this.produkBaru.nama,
+      this.produkBaru.nama.trim(),
       this.produkBaru.kategori,
       Number(this.produkBaru.harga_beli),
       Number(this.produkBaru.harga_jual),
@@ -129,8 +127,7 @@ export class TambahProdukPage implements OnInit {
         if (response.result === 'success') {
           this.clearPages();
           this.tampilkanPopup('Simpan Produk', 'Produk berhasil ditambahkan!', true);
-        }
-        else {
+        } else {
           this.tampilkanPopup('Gagal Menyimpan', response.message);
         }
         this.cdr.markForCheck();
@@ -141,7 +138,6 @@ export class TambahProdukPage implements OnInit {
     );
   }
 
-  // Jika saat pemanggilan API gagal karena tidak ada koneksi
   gagalTerhubung() {
     this.sedangMenyimpan = false;
     this.tampilkanPopup('Koneksi Terputus', 'Gagal terhubung ke server. Periksa koneksi internet Anda.');
@@ -150,6 +146,8 @@ export class TambahProdukPage implements OnInit {
 
   clearPages() {
     this.isSubmitted = false;
+    this.base64 = null;
+    this.imageType = 'URL';
     this.produkBaru = {
       nama: '',
       kategori: 'Sembako',
@@ -159,7 +157,7 @@ export class TambahProdukPage implements OnInit {
     };
   }
 
-  batal(){
+  batal() {
     this.router.navigate(['/list-produk']);
   }
 
@@ -169,8 +167,7 @@ export class TambahProdukPage implements OnInit {
       resultType: CameraResultType.Base64,
       source: CameraSource.Camera,
     });
-    const base64Image = 'data:image/png;base64,' + image.base64String;
-    this.base64 = base64Image;
+    this.base64 = 'data:image/png;base64,' + image.base64String;
   }
 
   async checkAndCapture() {
@@ -188,7 +185,7 @@ export class TambahProdukPage implements OnInit {
 
       await this.captureImage();
       this.cdr.markForCheck();
-    } catch(error: any){
+    } catch (error: any) {
       const msg = (error?.message || '').toLowerCase();
       if (msg.includes('denied') || msg.includes('permission') || msg.includes('notallowed')) {
         this.handleCameraDenied();
@@ -204,5 +201,4 @@ export class TambahProdukPage implements OnInit {
       'Akses kamera diblokir oleh browser. Silakan tekan ikon gembok/pengaturan di bilah alamat browser dan pilih Izinkan (Allow) untuk Kamera.'
     );
   }
-
 }

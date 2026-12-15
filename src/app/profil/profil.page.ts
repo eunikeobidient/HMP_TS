@@ -7,10 +7,15 @@ import { Component, OnInit } from '@angular/core';
   standalone: false,
 })
 export class ProfilPage implements OnInit {
+  namaUser: string = "Bu Marni";
 
   constructor() { }
 
   ngOnInit() {
+    this.namaUser = localStorage.getItem("app_fullname") || "Bu Marni";
   }
 
+  ionViewWillEnter() {
+    this.namaUser = localStorage.getItem("app_fullname") || "Bu Marni";
+  }
 }

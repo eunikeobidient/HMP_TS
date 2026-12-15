@@ -1,6 +1,7 @@
 import { Component, ChangeDetectorRef } from '@angular/core';
 import * as L from 'leaflet';
 import { ProdukService } from '../produk.service';
+import { Dexieservice } from '../dexieservice';
 
 @Component({
   selector: 'app-peta-cabang',
@@ -14,7 +15,11 @@ export class PetaCabangPage {
   listMarker: any[] = [];
   pesanError: string = "";
 
-  constructor(private produkService: ProdukService, private cdr: ChangeDetectorRef) { }
+  constructor(
+    private produkService: ProdukService,
+    private dexie: Dexieservice,
+    private cdr: ChangeDetectorRef
+  ) { }
 
   ionViewDidEnter() {
     if (this.map) {
@@ -31,24 +36,42 @@ export class PetaCabangPage {
         if (data.result === 'error') {
           this.pesanError = data.message;
         } else {
-          this.listToko = data;
+          this.listToko = data.map((t: any) => ({
+            ...t,
+            id: Number(t.id),
+            latitude: Number(t.latitude),
+            longitude: Number(t.longitude)
+          }));
+          this.dexie.simpanCache("toko", this.listToko);
           this.initializeMap();
         }
         this.cdr.markForCheck();
       },
-      (error) => {
-        this.pesanError = "Gagal memuat data cabang.";
+      async () => {
+        const cacheToko = await this.dexie.ambilCache("toko");
+        if (cacheToko && cacheToko.length > 0) {
+          this.listToko = cacheToko.map((t: any) => ({
+            ...t,
+            latitude: Number(t.latitude),
+            longitude: Number(t.longitude)
+          }));
+          this.initializeMap();
+        } else {
+          this.pesanError = "Gagal memuat data cabang.";
+        }
         this.cdr.markForCheck();
       }
-    )
+    );
   }
 
   initializeMap() {
+    if (this.listToko.length === 0 || this.map) return;
+
     let totalLat = 0;
     let totalLon = 0;
     for (let toko of this.listToko) {
-      totalLat += toko.latitude;
-      totalLon += toko.longitude;
+      totalLat += Number(toko.latitude);
+      totalLon += Number(toko.longitude);
     }
     const pusatLat = totalLat / this.listToko.length;
     const pusatLon = totalLon / this.listToko.length;
@@ -68,8 +91,9 @@ export class PetaCabangPage {
       popupAnchor: [1, -34]
     });
 
+    this.listMarker = [];
     for (let toko of this.listToko) {
-      const marker = L.marker([toko.latitude, toko.longitude], { icon: markerIcon });
+      const marker = L.marker([Number(toko.latitude), Number(toko.longitude)], { icon: markerIcon });
       marker.bindPopup(
         "<b>" + toko.nama + "</b><br>" +
         toko.alamat + "<br>" +
@@ -81,8 +105,9 @@ export class PetaCabangPage {
   }
 
   lihatCabang(index: number) {
+    if (!this.map || !this.listToko[index]) return;
     const toko = this.listToko[index];
-    this.map.flyTo([toko.latitude, toko.longitude], 15);
+    this.map.flyTo([Number(toko.latitude), Number(toko.longitude)], 15);
     this.listMarker[index].openPopup();
   }
 }

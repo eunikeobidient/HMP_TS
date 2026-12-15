@@ -1,5 +1,4 @@
-import { Component } from '@angular/core';
-import { ChangeDetectorRef } from '@angular/core';
+import { Component, ChangeDetectorRef } from '@angular/core';
 import { ProdukService, Produk_Temp } from '../produk.service';
 import { TransaksiService, RiwayatTransaksi } from '../transaksi.service';
 import { Dexieservice } from '../dexieservice';
@@ -33,19 +32,18 @@ export class HomePage {
     private dexie: Dexieservice
   ) { }
 
-  // Dipanggil setiap kali halaman Dashboard dibuka
   ionViewWillEnter() {
     this.namaUser = localStorage.getItem("app_fullname") || "Bu Marni";
     const now = new Date();
     this.tanggalHariIniText = `${now.getDate()} ${this.transaksiService.showBulan(now.getMonth() + 1)} ${now.getFullYear()}`;
-    this.muatToko()
+    this.muatToko();
     this.muatData();
   }
 
-  muatToko(){
+  muatToko() {
     this.produkService.tokoList().subscribe(
       (data) => {
-        if(data.result !== "error"){
+        if (data.result !== "error") {
           this.listToko = data.map((t: any) => ({ ...t, id: Number(t.id) }));
           this.dexie.simpanCache("toko", this.listToko);
         }
@@ -53,15 +51,14 @@ export class HomePage {
       },
       async () => {
         const cacheToko = await this.dexie.ambilCache("toko");
-        if(cacheToko){
+        if (cacheToko) {
           this.listToko = cacheToko;
           this.cdr.markForCheck();
         }
       }
-    )
+    );
   }
 
-  // Ambil data produk dulu, setelah itu data transaksi, baru dihitung
   muatData() {
     const idCabang = Number(this.cabangTokoId);
     const idProdukQuery = idCabang === 0 ? 1 : idCabang;
@@ -76,7 +73,7 @@ export class HomePage {
           this.listProduk = [];
         } else {
           this.listProduk = data;
-          this.dexie.simpanCache("produk_" + this.cabangTokoId, data);
+          this.dexie.simpanCache("produk_" + idProdukQuery, data);
         }
         this.jumlahProduk = this.listProduk.length;
 
@@ -97,29 +94,29 @@ export class HomePage {
             this.sedangMemuat = false;
             this.muatDataDariCache();
           }
-        )
+        );
       },
       () => {
         this.sedangMemuat = false;
         this.muatDataDariCache();
       }
-    )
+    );
   }
 
-  async muatDataDariCache(){
-    const idCabang = Number(this.cabangTokoId)
-    const idProdukQuery = idCabang === 0 ? 1 : idCabang
+  async muatDataDariCache() {
+    const idCabang = Number(this.cabangTokoId);
+    const idProdukQuery = idCabang === 0 ? 1 : idCabang;
     const cacheProduk = await this.dexie.ambilCache("produk_" + idProdukQuery);
     const cacheTransaksi = await this.dexie.ambilCache("riwayat_transaksi_" + idCabang);
 
-    if (cacheProduk || cacheTransaksi ){
+    if (cacheProduk || cacheTransaksi) {
       this.sedangOffline = true;
       this.listProduk = cacheProduk || [];
       this.jumlahProduk = this.listProduk.length;
       this.riwayatTransaksi = cacheTransaksi || [];
       this.totalTransaksiHariIni = this.hitungTotalTransaksiHariIni();
       this.produkTerlaris = this.hitungProdukTerlaris();
-    } else{
+    } else {
       this.listProduk = [];
       this.jumlahProduk = 0;
       this.riwayatTransaksi = [];
@@ -156,7 +153,7 @@ export class HomePage {
 
     for (let transaksi of this.riwayatTransaksi) {
       if (Number(transaksi.tanggal) === tglHariIni && Number(transaksi.bulan) === blnHariIni && Number(transaksi.tahun) === thnHariIni) {
-        for (let item of transaksi.list_produk) {
+        for (let item of (transaksi.list_produk || [])) {
           if (rekapTerjual[item.nama]) {
             rekapTerjual[item.nama] += Number(item.quantity);
           } else {
@@ -177,12 +174,12 @@ export class HomePage {
       }
     }
 
-    if(namaTerlaris !== ""){
-      return{
+    if (namaTerlaris !== "") {
+      return {
         nama: namaTerlaris,
         jumlah: qtyTerbanyak,
         url: rekapUrl[namaTerlaris] || 'https://placehold.co/600x400/png'
-      }
+      };
     }
     return null;
   }

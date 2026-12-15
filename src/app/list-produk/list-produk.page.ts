@@ -11,8 +11,7 @@ import { interval, Subscription } from 'rxjs';
   styleUrls: ['./list-produk.page.scss'],
   standalone: false,
 })
-
-export class ListProdukPage implements DoCheck {
+export class ListProdukPage implements OnInit, DoCheck {
   kataKunciPencarian: string = "";
   kategoriAktif: string = 'Semua';
   listProduk: any[] = [];
@@ -29,23 +28,27 @@ export class ListProdukPage implements DoCheck {
   popupMessage: string = '';
   public alertButtons = ['OK'];
 
-  constructor(private produkService: ProdukService, private keranjangService: KeranjangService,
-    private dexie: Dexieservice, private animationCtrl: AnimationController, private cdr: ChangeDetectorRef) { }
+  totalKeranjangSebelumnya: number = 0;
+
+  constructor(
+    private produkService: ProdukService,
+    private keranjangService: KeranjangService,
+    private dexie: Dexieservice,
+    private animationCtrl: AnimationController,
+    private cdr: ChangeDetectorRef
+  ) { }
 
   ngOnInit() {
-    // Jika keranjang tersimpan (Local Storage) berisi produk, buka cabang asal keranjang tersebut
     if (this.keranjangService.hitungTotalJenisItem() > 0) {
       this.cabangTokoId = this.keranjangService.getTokoId();
     }
   }
 
-  totalKeranjangSebelumnya: number = 0;
-
   ngDoCheck() {
     const totalSekarang = this.hitungTotalKeranjang();
     if (totalSekarang !== this.totalKeranjangSebelumnya) {
       this.totalKeranjangSebelumnya = totalSekarang;
-      this.animasiTuing()
+      this.animasiTuing();
     }
   }
 
@@ -58,6 +61,7 @@ export class ListProdukPage implements DoCheck {
 
   animasiTuing() {
     const badgeElement = document.querySelector('#badgeKeranjang') as HTMLElement;
+    if (!badgeElement) return;
     const tuingAnim = this.animationCtrl.create()
       .addElement(badgeElement)
       .duration(400)
@@ -74,8 +78,6 @@ export class ListProdukPage implements DoCheck {
     this.muatProduk();
     this.muatToko();
 
-    // Sinkronisasi otomatis: selama mode offline, coba muat ulang dari server setiap 5 detik.
-    // Begitu berhasil, data terbaru tampil dan mode offline berakhir.
     this.timerSubscription = interval(5000).subscribe(() => {
       if (this.sedangOffline) {
         this.muatProduk();
@@ -84,7 +86,6 @@ export class ListProdukPage implements DoCheck {
     });
   }
 
-  // Timer dihentikan saat meninggalkan halaman
   ionViewWillLeave() {
     if (this.timerSubscription) {
       this.timerSubscription.unsubscribe();
@@ -97,15 +98,15 @@ export class ListProdukPage implements DoCheck {
         if (data.result === 'error') {
           this.listToko = [];
         } else {
-          this.listToko = data;
-          this.dexie.simpanCache("toko", data);
+          this.listToko = data.map((t: any) => ({ ...t, id: Number(t.id) }));
+          this.dexie.simpanCache("toko", this.listToko);
         }
         this.cdr.markForCheck();
       },
-      (error) => {
+      () => {
         this.muatTokoDariCache();
       }
-    )
+    );
   }
 
   async muatTokoDariCache() {
@@ -122,49 +123,62 @@ export class ListProdukPage implements DoCheck {
     return nama_toko.trim().split(' ').pop();
   }
 
-  // Dipanggil saat cabang diganti. 1 keranjang cm boleh berisi produk dari 1 cabang tsb
-gantiCabang() {
-    if (this.keranjangService.hitungTotalJenisItem() > 0 && this.keranjangService.getTokoId() != Number(this.cabangTokoId)) {
+  gantiCabang() {
+    this.cabangTokoId = Number(this.cabangTokoId);
+    if (this.keranjangService.hitungTotalJenisItem() > 0 && this.keranjangService.getTokoId() !== this.cabangTokoId) {
       this.keranjangService.kosongkanKeranjang();
       this.tampilkanPopup('Cabang Diganti', 'Keranjang dikosongkan karena berisi produk dari cabang lain.');
     }
     this.muatProduk();
   }
 
+  terapkanFilter() {
+    const keyword = this.kataKunciPencarian.trim();
+    this.filterProduk(keyword, this.kategoriAktif);
+  }
+
   muatProduk() {
+    const idCabang = Number(this.cabangTokoId);
     this.sedangMemuat = true;
     this.pesanError = "";
-    this.produkService.produkList(this.cabangTokoId).subscribe(
+    this.produkService.produkList(idCabang).subscribe(
       (data) => {
         this.sedangMemuat = false;
         this.sedangOffline = false;
         if (data.result === 'error') {
           this.listProduk = [];
         } else {
-          this.listProduk = data;
-          // Simpan ke IndexedDB sebagai cadangan untuk mode offline
-          this.dexie.simpanCache("produk_" + this.cabangTokoId, data);
+          this.listProduk = data.map((p: any) => ({
+            ...p,
+            id: Number(p.id),
+            toko_id: Number(p.toko_id),
+            stok: Number(p.stok),
+            harga_beli: Number(p.harga_beli),
+            harga_jual: Number(p.harga_jual),
+            terjual: Number(p.terjual)
+          }));
+          this.dexie.simpanCache("produk_" + idCabang, this.listProduk);
         }
-        const keyword = this.kataKunciPencarian.trim();
-        this.filterProduk(keyword, this.kategoriAktif);
+        this.terapkanFilter();
         this.cdr.markForCheck();
       },
-      (error) => {
+      () => {
         this.sedangMemuat = false;
         this.muatProdukDariCache();
       }
-    )
+    );
   }
 
-  // Dipakai saat server tidak bisa dihubungi: tampilkan daftar produk terakhir yang tersimpan
   async muatProdukDariCache() {
-    const data = await this.dexie.ambilCache("produk_" + this.cabangTokoId);
+    const idCabang = Number(this.cabangTokoId);
+    const data = await this.dexie.ambilCache("produk_" + idCabang);
     if (data) {
       this.listProduk = data;
       this.sedangOffline = true;
-      const keyword = this.kataKunciPencarian.trim();
-      this.filterProduk(keyword, this.kategoriAktif);
+      this.terapkanFilter();
     } else {
+      this.listProduk = [];
+      this.produkTampil = [];
       this.pesanError = "Gagal memuat produk dan belum ada data tersimpan. Periksa koneksi internet Anda.";
     }
     this.cdr.markForCheck();
@@ -175,30 +189,17 @@ gantiCabang() {
       if (kategori === "Semua") {
         this.produkTampil = this.listProduk;
       } else {
-        let temporaryArray = [];
-        for (let produk of this.listProduk) {
-          if (produk.kategori === kategori) {
-            temporaryArray.push(produk);
-          }
-        }
-        this.produkTampil = temporaryArray;
+        this.produkTampil = this.listProduk.filter(produk => produk.kategori === kategori);
       }
     } else {
-      let temporaryArray = [];
+      const lowerNama = nama.toLowerCase();
       if (kategori === "Semua") {
-        for (let produk of this.listProduk) {
-          if (produk.nama.toLowerCase().includes(nama.toLowerCase())) {
-            temporaryArray.push(produk);
-          }
-        }
+        this.produkTampil = this.listProduk.filter(produk => produk.nama.toLowerCase().includes(lowerNama));
       } else {
-        for (let produk of this.listProduk) {
-          if (produk.nama.toLowerCase().includes(nama.toLowerCase()) && produk.kategori === kategori) {
-            temporaryArray.push(produk);
-          }
-        }
+        this.produkTampil = this.listProduk.filter(produk =>
+          produk.nama.toLowerCase().includes(lowerNama) && produk.kategori === kategori
+        );
       }
-      this.produkTampil = temporaryArray;
     }
   }
 

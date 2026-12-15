@@ -37,16 +37,16 @@ export class KeranjangService {
     }
 
     tambahItem(produk: Produk_Temp) {
-        if (produk.stok > 0) {
+        if (Number(produk.stok) > 0) {
             const newKeranjang: ItemKeranjang = {
-                produkId: produk.id,
-                tokoId: produk.toko_id,
+                produkId: Number(produk.id),
+                tokoId: Number(produk.toko_id),
                 nama: produk.nama,
-                harga_jual: produk.harga_jual,
+                harga_jual: Number(produk.harga_jual),
                 qty: 1,
-                stokMaksimal: produk.stok,
+                stokMaksimal: Number(produk.stok),
                 url: produk.url
-            }
+            };
             this.listKeranjang.push(newKeranjang);
             this.simpanKeranjang();
         }
