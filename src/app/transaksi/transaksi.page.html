@@ -125,5 +125,8 @@
         </ion-col>
       </ion-row>
     </ion-grid>
+    <div class="empty-state" *ngIf="daftarProdukPerBulan.length === 0 && !sedangMemuatProduk && pesanErrorProduk === ''">
+      <p>Tidak ada riwayat produk untuk filter ini.</p>
+    </div>
   </div>
 </ion-content>

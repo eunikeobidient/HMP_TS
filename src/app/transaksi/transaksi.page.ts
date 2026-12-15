@@ -120,7 +120,15 @@ export class TransaksiPage implements OnInit {
 
   async muatTransaksiDariCache() {
     const idCabang = Number(this.cabangTokoId);
-    const cacheTransaksi = await this.dexie.ambilCache("riwayat_transaksi_" + idCabang);
+    let cacheTransaksi: RiwayatTransaksi[] = await this.dexie.ambilCache("riwayat_transaksi_" + idCabang);
+
+    if (!cacheTransaksi && idCabang !== 0) {
+      const semuaTransaksi: RiwayatTransaksi[] = await this.dexie.ambilCache("riwayat_transaksi_0");
+      if (semuaTransaksi) {
+        cacheTransaksi = semuaTransaksi.filter(t => Number(t.toko_id) === idCabang);
+      }
+    }
+
     if (cacheTransaksi) {
       this.pesanError = "";
       this.riwayatTransaksi = cacheTransaksi;
@@ -138,11 +146,13 @@ export class TransaksiPage implements OnInit {
     }
 
     const idCabang = Number(this.cabangTokoId);
-    const cacheKey = `riwayat_produk_${idCabang}_${this.filterBulan}_${this.filterTahun}`;
+    const bulan = Number(this.filterBulan);
+    const tahun = Number(this.filterTahun);
+    const cacheKey = `riwayat_produk_${idCabang}_${bulan}_${tahun}`;
     this.sedangMemuatProduk = true;
     this.pesanErrorProduk = "";
 
-    this.transaksiService.showRiwayatProduk(this.filterBulan, this.filterTahun, idCabang).subscribe(
+    this.transaksiService.showRiwayatProduk(bulan, tahun, idCabang).subscribe(
       (data) => {
         this.sedangMemuatProduk = false;
         if (data.result === "success") {
@@ -163,8 +173,23 @@ export class TransaksiPage implements OnInit {
 
   async muatRiwayatProdukDariCache() {
     const idCabang = Number(this.cabangTokoId);
-    const cacheKey = `riwayat_produk_${idCabang}_${this.filterBulan}_${this.filterTahun}`;
-    const cacheProduk = await this.dexie.ambilCache(cacheKey);
+    const bulan = Number(this.filterBulan);
+    const tahun = Number(this.filterTahun);
+    const cacheKey = `riwayat_produk_${idCabang}_${bulan}_${tahun}`;
+
+    let cacheProduk: RiwayatProduk[] = await this.dexie.ambilCache(cacheKey);
+
+    if (!cacheProduk && (bulan !== 0 || tahun !== 0)) {
+      const cacheInduk: RiwayatProduk[] = await this.dexie.ambilCache(`riwayat_produk_${idCabang}_0_0`);
+      if (cacheInduk) {
+        cacheProduk = cacheInduk.filter(p => {
+          const cocokBulan = bulan === 0 || Number(p.bulan) === bulan;
+          const cocokTahun = tahun === 0 || Number(p.tahun) === tahun;
+          return cocokBulan && cocokTahun;
+        });
+      }
+    }
+
     if (cacheProduk) {
       this.pesanErrorProduk = "";
       this.riwayatProduk = cacheProduk;
@@ -172,7 +197,7 @@ export class TransaksiPage implements OnInit {
     } else {
       this.riwayatProduk = [];
       this.daftarProdukPerBulan = [];
-      this.pesanErrorProduk = "Gagal memuat riwayat produk. Periksa koneksi internet Anda.";
+      this.pesanErrorProduk = "Data cabang ini belum tersimpan untuk mode offline.";
     }
     this.cdr.detectChanges();
   }
