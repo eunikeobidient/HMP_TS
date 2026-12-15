@@ -85,6 +85,7 @@ export class AppComponent {
           this.password = '';
           this.showPassword = false;
           this.cdr.markForCheck();
+          this.router.navigate(['home'], { replaceUrl: true });
         } else {
           this.pesanError = response.message;
           this.loginGagal = true;
