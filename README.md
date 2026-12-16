@@ -1,6 +1,7 @@
 # SIMOBILE - Aplikasi Kasir Toko Makmur Jaya
 
 > **Project Ujian Tengah Semester & Ujian Akhir Semester (UAS)** — Mata Kuliah **Hybrid Mobile Programming (HMP)**
+> Project Telah di Deploy pada pwa160424017.ubaya.fun
 
 ## 1. Tentang Aplikasi
 
